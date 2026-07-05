@@ -1,0 +1,522 @@
+/* Aquarium visuals — faithful to the design prototypes.
+   Teal water palette lives ONLY here; brand stays orange. Respects reduced motion. */
+
+.sf-aquarium {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  /* lets swimmers travel the full tank width via 100cqw at any size */
+  container-type: inline-size;
+  border-radius: var(--radius-lg, 16px);
+  /* biome palette via custom properties; Home Tank values are the fallbacks */
+  background: linear-gradient(
+    to bottom,
+    var(--sf-bg-top, #0d1e2a) 0%,
+    var(--sf-bg-mid, #091824) 55%,
+    var(--sf-bg-bottom, #061520) 100%
+  );
+  isolation: isolate;
+  transition: background 600ms ease;
+}
+.sf-aquarium--popup {
+  aspect-ratio: 16 / 10;
+}
+.sf-aquarium--dashboard {
+  aspect-ratio: 16 / 10;
+}
+.sf-aquarium--hero {
+  aspect-ratio: 16 / 9;
+}
+
+/* breathing teal tint from the top */
+.sf-water {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(var(--sf-tint, 45, 212, 191), 0.16) 0%,
+    rgba(var(--sf-tint, 45, 212, 191), 0.08) 50%,
+    transparent 100%
+  );
+  animation: sf-breathe 4s ease-in-out infinite;
+}
+@keyframes sf-breathe {
+  0%,
+  100% {
+    opacity: 0.85;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* murky overlay; clip-path inset from the top is animated by JS (progress/clarity).
+   Heavier, dirtier water: stronger muddy tint + more blur + a sediment texture. */
+.sf-murk {
+  position: absolute;
+  inset: 0;
+  /* murkier, more believably dirty water: heavier muddy tint + sediment blooms */
+  background:
+    radial-gradient(120% 60% at 30% 92%, rgba(34, 50, 42, 0.6) 0%, transparent 62%),
+    radial-gradient(100% 50% at 75% 82%, rgba(42, 58, 48, 0.55) 0%, transparent 62%),
+    radial-gradient(80% 40% at 55% 60%, rgba(46, 62, 50, 0.4) 0%, transparent 70%),
+    linear-gradient(180deg, rgba(48, 66, 56, 0.5) 0%, rgba(30, 44, 38, 0.95) 100%);
+  backdrop-filter: blur(4.5px) saturate(0.55) brightness(0.9);
+  /* The murk covers from `--cleared` (0-1, fraction cleared from the top) down to
+     the floor, with a FEATHERED seam instead of a hard horizontal line. Driven by
+     a mask gradient whose midpoint is the cleared fraction; ~6% of feather above
+     and below the seam. */
+  --cleared: 0;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent calc(var(--cleared) * 100% - 5%),
+    #000 calc(var(--cleared) * 100% + 5%)
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent calc(var(--cleared) * 100% - 5%),
+    #000 calc(var(--cleared) * 100% + 5%)
+  );
+}
+
+/* light rays */
+.sf-ray {
+  position: absolute;
+  top: 0;
+  width: 18px;
+  background: linear-gradient(to bottom, rgba(var(--sf-ray, 94, 234, 212), 0.3) 0%, transparent 100%);
+  transform-origin: top center;
+  border-radius: 0 0 10px 10px;
+  pointer-events: none;
+}
+.sf-ray--1 {
+  left: 24%;
+  transform: rotate(10deg);
+  animation: sf-ray-pulse 3.2s ease-in-out infinite;
+}
+.sf-ray--2 {
+  left: 54%;
+  width: 12px;
+  transform: rotate(-7deg);
+  animation: sf-ray-pulse 4.8s ease-in-out infinite 1.6s;
+}
+/* extra ray — only in `rich` mode (onboarding) */
+.sf-ray--3 {
+  left: 80%;
+  width: 10px;
+  transform: rotate(6deg);
+  animation: sf-ray-pulse 5.6s ease-in-out infinite 0.8s;
+}
+@keyframes sf-ray-pulse {
+  0%,
+  100% {
+    opacity: 0.06;
+  }
+  50% {
+    opacity: 0.22;
+  }
+}
+
+/* swimmers (fish) */
+.sf-swimmer {
+  position: absolute;
+  left: 0;
+  will-change: transform;
+}
+.sf-swimmer--lr {
+  animation: sf-swim-lr linear infinite;
+}
+.sf-swimmer--rl {
+  animation: sf-swim-rl linear infinite;
+}
+.sf-bob {
+  animation: sf-bob ease-in-out infinite;
+}
+/* floating name tag above a swimmer */
+.sf-nametag {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  margin-bottom: 2px;
+  padding: 1px 6px;
+  white-space: nowrap;
+  border-radius: 9999px;
+  background: rgba(10, 31, 43, 0.7);
+  color: var(--teal-bright, #5eead4);
+  font-weight: 600;
+  pointer-events: none;
+}
+/* travel the full tank width regardless of size (popup → hero); the swimmer
+   wrapper is offset by its own width so fish exit/enter cleanly off-screen */
+@keyframes sf-swim-lr {
+  from {
+    transform: translateX(-60px);
+  }
+  to {
+    transform: translateX(calc(100cqw + 20px));
+  }
+}
+@keyframes sf-swim-rl {
+  from {
+    transform: translateX(calc(100cqw + 20px));
+  }
+  to {
+    transform: translateX(-60px);
+  }
+}
+@keyframes sf-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+/* bubbles */
+.sf-bubble {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(var(--sf-bubble, 94, 234, 212), 0.5);
+  border: 1px solid rgba(var(--sf-bubble, 94, 234, 212), 0.3);
+  animation: sf-bubble-rise ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes sf-bubble-rise {
+  0% {
+    opacity: 0.8;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-100px) scale(1.3);
+  }
+}
+
+/* feed mode */
+.sf-feed {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.sf-feeder {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 46px;
+  height: 22px;
+  border-radius: 6px;
+  background: linear-gradient(
+    180deg,
+    var(--coral, #ff8a5b) var(--fill, 50%),
+    rgba(255, 138, 91, 0.15) var(--fill, 50%)
+  );
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.06));
+}
+.sf-pellet {
+  position: absolute;
+  top: 28px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--sun, #ffc861);
+  animation: sf-fall 3s linear infinite;
+}
+@keyframes sf-fall {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(160px);
+    opacity: 0.2;
+  }
+}
+
+/* seagrass / corals — colourful */
+.sf-grass {
+  position: absolute;
+  bottom: 0;
+  border-radius: 4px 4px 2px 2px;
+  transform-origin: bottom center;
+  animation: sf-grass-sway ease-in-out infinite;
+}
+.sf-grass--1 {
+  left: 30px;
+  width: 7px;
+  background: linear-gradient(to top, var(--sf-decor-a-from, #0d9488), var(--sf-decor-a-to, #2dd4bf));
+  animation-duration: 2.4s;
+}
+.sf-grass--2 {
+  left: 46px;
+  width: 5px;
+  background: linear-gradient(to top, var(--sf-decor-b-from, #be185d), var(--sf-decor-b-to, #f472b6));
+  animation-duration: 1.9s;
+  animation-delay: 0.8s;
+}
+.sf-grass--3 {
+  right: 30px;
+  width: 8px;
+  background: linear-gradient(to top, var(--sf-decor-a-from, #c2410c), var(--sf-decor-a-to, #ff8a5b));
+  animation-duration: 2.8s;
+  animation-delay: 0.4s;
+}
+/* extra coral/grass — only in `rich` mode (onboarding) */
+.sf-grass--4 {
+  right: 52px;
+  width: 6px;
+  background: linear-gradient(to top, var(--sf-decor-a-from, #0d9488), var(--sf-decor-a-to, #5eead4));
+  animation-duration: 2.2s;
+  animation-delay: 1.1s;
+}
+.sf-grass--5 {
+  left: 62px;
+  width: 9px;
+  background: linear-gradient(to top, var(--sf-decor-b-from, #7c2d12), var(--sf-decor-b-to, #fb923c));
+  animation-duration: 3.1s;
+  animation-delay: 0.6s;
+}
+@keyframes sf-grass-sway {
+  0%,
+  100% {
+    transform: rotate(-5deg);
+  }
+  50% {
+    transform: rotate(5deg);
+  }
+}
+
+/* rocky floor */
+.sf-floor {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 28px;
+  background: linear-gradient(
+    to top,
+    var(--sf-floor, #040d14) 0%,
+    color-mix(in srgb, var(--sf-floor, #040d14) 50%, transparent) 60%,
+    transparent 100%
+  );
+}
+.sf-rock {
+  position: absolute;
+  background: var(--sf-floor, #060f17);
+  filter: brightness(1.1);
+}
+.sf-rock--1 {
+  bottom: 6px;
+  left: 18px;
+  width: 22px;
+  height: 13px;
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+}
+.sf-rock--2 {
+  bottom: 4px;
+  left: 36px;
+  width: 16px;
+  height: 10px;
+  background: var(--sf-floor, #071520);
+  filter: brightness(1.25);
+  border-radius: 50%;
+}
+.sf-rock--3 {
+  bottom: 5px;
+  right: 28px;
+  width: 20px;
+  height: 12px;
+  border-radius: 50%;
+}
+/* extra rock — only in `rich` mode (onboarding) */
+.sf-rock--4 {
+  bottom: 6px;
+  left: 50%;
+  width: 18px;
+  height: 11px;
+  background: #071520;
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+}
+
+/* Deep Abyss: fish glow softly (bioluminescence) — endgame biome flourish */
+.sf-aquarium[data-theme='abyss'] .sf-bob svg {
+  filter: drop-shadow(0 0 5px rgba(var(--sf-ray, 232, 121, 249), 0.65));
+}
+.sf-aquarium[data-theme='abyss'] .sf-nametag {
+  color: rgb(var(--sf-bubble, 94, 234, 212));
+}
+/* Frozen Sea: a cool sheen on fish so they read as icy, not tropical */
+.sf-aquarium[data-theme='frozen'] .sf-bob svg {
+  filter: drop-shadow(0 0 3px rgba(var(--sf-ray, 224, 242, 254), 0.5)) brightness(1.05);
+}
+
+/* ─── Per-biome signature decor ──────────────────────────────────────────── */
+
+/* Reef: fan corals (branching), anemone, brain-coral lumps */
+.sf-fan {
+  position: absolute;
+  bottom: 6px;
+  width: 30px;
+  transform-origin: bottom center;
+  background: radial-gradient(
+    circle at 50% 100%,
+    var(--sf-decor-a-from, #f97316) 0%,
+    var(--sf-decor-a-to, #fde047) 70%,
+    transparent 72%
+  );
+  -webkit-mask: radial-gradient(circle at 50% 100%, #000 60%, transparent 62%);
+  mask: repeating-conic-gradient(from 0deg at 50% 100%, #000 0 9deg, transparent 9deg 16deg);
+  border-radius: 50% 50% 0 0;
+  animation: sf-grass-sway 4s ease-in-out infinite;
+}
+.sf-fan--1 {
+  left: 26px;
+}
+.sf-fan--2 {
+  right: 30px;
+  animation-delay: 1.2s;
+}
+.sf-anemone {
+  position: absolute;
+  bottom: 4px;
+  left: 50%;
+  width: 26px;
+  display: flex;
+  justify-content: center;
+  gap: 2px;
+}
+.sf-anemone i {
+  width: 4px;
+  border-radius: 4px 4px 0 0;
+  background: linear-gradient(to top, var(--sf-decor-b-from, #db2777), var(--sf-decor-b-to, #fb7185));
+  transform-origin: bottom center;
+  animation: sf-anemone-sway 2.6s ease-in-out infinite;
+}
+.sf-anemone i:nth-child(1) { height: 70%; animation-delay: 0s; }
+.sf-anemone i:nth-child(2) { height: 100%; animation-delay: 0.3s; }
+.sf-anemone i:nth-child(3) { height: 85%; animation-delay: 0.6s; }
+.sf-anemone i:nth-child(4) { height: 100%; animation-delay: 0.2s; }
+.sf-anemone i:nth-child(5) { height: 65%; animation-delay: 0.5s; }
+@keyframes sf-anemone-sway {
+  0%, 100% { transform: rotate(-8deg); }
+  50% { transform: rotate(8deg); }
+}
+.sf-coral {
+  position: absolute;
+  bottom: 5px;
+  border-radius: 50% 50% 40% 40% / 70% 70% 30% 30%;
+  background: linear-gradient(to top, var(--sf-decor-a-from, #0d9488), var(--sf-decor-a-to, #2dd4bf));
+  opacity: 0.9;
+}
+.sf-coral--a { left: 64px; }
+.sf-coral--b { right: 70px; }
+
+/* Kelp: tall swaying stalks */
+.sf-kelp {
+  position: absolute;
+  bottom: 0;
+  width: 9px;
+  border-radius: 6px 6px 2px 2px;
+  transform-origin: bottom center;
+  background: linear-gradient(to top, var(--sf-decor-a-from, #15803d), var(--sf-decor-a-to, #4ade80));
+  animation: sf-kelp-sway 4.5s ease-in-out infinite;
+}
+.sf-kelp--1 { left: 24px; }
+.sf-kelp--2 { left: 70px; width: 7px; animation-delay: 1s; }
+.sf-kelp--3 { right: 34px; animation-delay: 0.5s; }
+.sf-kelp--4 { right: 78px; width: 6px; animation-delay: 1.6s; }
+@keyframes sf-kelp-sway {
+  0%, 100% { transform: rotate(-7deg) skewX(3deg); }
+  50% { transform: rotate(7deg) skewX(-3deg); }
+}
+
+/* Frozen: hanging icicles (top) + ice slabs (floor), no plants */
+.sf-icicle {
+  position: absolute;
+  top: 0;
+  width: 12px;
+  background: linear-gradient(to bottom, var(--sf-decor-a-to, #e0f2fe), rgba(255, 255, 255, 0.1));
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  opacity: 0.85;
+}
+.sf-icicle--1 { left: 22%; }
+.sf-icicle--2 { left: 52%; width: 9px; }
+.sf-icicle--3 { right: 20%; }
+.sf-ice {
+  position: absolute;
+  bottom: 4px;
+  background: linear-gradient(to top, var(--sf-decor-a-from, #7dd3fc), var(--sf-decor-a-to, #f0f9ff));
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 4px;
+  opacity: 0.92;
+  transform: skewX(-12deg);
+}
+.sf-ice--1 { left: 20px; }
+.sf-ice--2 { right: 26px; }
+.sf-ice--3 { left: 46%; }
+
+/* Abyss: hydrothermal vent (puffs) + glowing crystals */
+.sf-vent {
+  position: absolute;
+  bottom: 4px;
+  left: 46px;
+  width: 18px;
+  background: linear-gradient(to top, #1a1530, #0a0818);
+  border-radius: 4px 4px 0 0;
+}
+.sf-vent i {
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(120, 90, 120, 0.4);
+  animation: sf-vent-puff 4s ease-in infinite;
+}
+.sf-vent i:nth-child(2) { animation-delay: 2s; }
+@keyframes sf-vent-puff {
+  0% { transform: translateX(-50%) translateY(0) scale(0.6); opacity: 0.5; }
+  100% { transform: translateX(-50%) translateY(-60px) scale(2); opacity: 0; }
+}
+.sf-crystal {
+  position: absolute;
+  bottom: 5px;
+  width: 12px;
+  background: linear-gradient(to top, var(--sf-decor-b-from, #7c3aed), var(--sf-decor-b-to, #22d3ee));
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  filter: drop-shadow(0 0 6px rgba(var(--sf-bubble, 94, 234, 212), 0.7));
+  animation: sf-crystal-glow 3s ease-in-out infinite;
+}
+.sf-crystal--1 { left: 76px; }
+.sf-crystal--2 { right: 40px; width: 9px; animation-delay: 1s; }
+.sf-crystal--3 { right: 84px; animation-delay: 0.5s; }
+@keyframes sf-crystal-glow {
+  0%, 100% { filter: drop-shadow(0 0 4px rgba(var(--sf-bubble, 94, 234, 212), 0.4)); }
+  50% { filter: drop-shadow(0 0 10px rgba(var(--sf-bubble, 94, 234, 212), 0.9)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sf-water,
+  .sf-swimmer,
+  .sf-bob,
+  .sf-ray,
+  .sf-bubble,
+  .sf-pellet,
+  .sf-grass,
+  .sf-fan,
+  .sf-anemone i,
+  .sf-kelp,
+  .sf-vent i,
+  .sf-crystal {
+    animation: none !important;
+  }
+}

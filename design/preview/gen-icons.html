@@ -1,0 +1,30 @@
+<!doctype html>
+<html>
+  <head><meta charset="utf-8" /></head>
+  <body style="background:#0a1f2b">
+    <canvas id="c"></canvas>
+    <div id="out"></div>
+    <script>
+      const sizes = [16, 32, 48, 128];
+      const img = new Image();
+      img.onload = () => {
+        const out = document.getElementById('out');
+        const results = {};
+        for (const s of sizes) {
+          const c = document.createElement('canvas');
+          c.width = s; c.height = s;
+          const ctx = c.getContext('2d');
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = 'high';
+          // contain into square preserving alpha
+          ctx.clearRect(0, 0, s, s);
+          ctx.drawImage(img, 0, 0, s, s);
+          results[s] = c.toDataURL('image/png');
+        }
+        out.textContent = JSON.stringify(results);
+        document.title = 'ICONS_READY';
+      };
+      img.src = 'icons-source.png';
+    </script>
+  </body>
+</html>

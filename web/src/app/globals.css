@@ -1,0 +1,365 @@
+@import '@soleup/shared/design/theme.css';
+
+a {
+  color: inherit;
+}
+
+::selection {
+  background: rgba(45, 212, 191, 0.3);
+}
+
+/* shared landing/animation keyframes (from the prototype) */
+@keyframes su-dotPulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.4;
+    transform: scale(0.8);
+  }
+}
+@keyframes su-fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes su-iconPulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.12);
+  }
+}
+@keyframes su-glowBreath {
+  0%,
+  100% {
+    box-shadow: 0 0 18px rgba(255, 138, 91, 0.25);
+  }
+  50% {
+    box-shadow:
+      0 0 42px rgba(255, 138, 91, 0.55),
+      0 0 80px rgba(255, 138, 91, 0.18);
+  }
+}
+@keyframes su-heelExercise {
+  0%,
+  8% {
+    transform: rotate(0deg);
+  }
+  22%,
+  42% {
+    transform: rotate(-28deg);
+  }
+  55%,
+  63% {
+    transform: rotate(0deg);
+  }
+  76%,
+  88% {
+    transform: rotate(-28deg);
+  }
+  96%,
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+/* science chart animations (from the prototype) */
+@keyframes su-drawLine {
+  from {
+    stroke-dashoffset: 1200;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes su-dotPop {
+  0% {
+    opacity: 0;
+    r: 0;
+  }
+  70% {
+    opacity: 1;
+    r: 6;
+  }
+  100% {
+    opacity: 1;
+    r: 4.5;
+  }
+}
+@keyframes su-ringPulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(3.2);
+    opacity: 0;
+  }
+}
+@keyframes su-chartLinePulse {
+  0%,
+  100% {
+    opacity: 0.18;
+    stroke-width: 4;
+  }
+  50% {
+    opacity: 0.55;
+    stroke-width: 8;
+  }
+}
+@keyframes su-cursorPulse {
+  0%,
+  100% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* ── creative background: aurora blobs + floating particles ── */
+@keyframes su-aurora1 {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(8%, 6%) scale(1.15);
+  }
+}
+@keyframes su-aurora2 {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1.1);
+  }
+  50% {
+    transform: translate(-7%, -5%) scale(0.95);
+  }
+}
+@keyframes su-aurora3 {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(5%, -8%) scale(1.2);
+  }
+}
+@keyframes su-particle {
+  0% {
+    transform: translateY(0) scale(1);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.7;
+  }
+  90% {
+    opacity: 0.5;
+  }
+  100% {
+    transform: translateY(-120vh) scale(1.4);
+    opacity: 0;
+  }
+}
+
+/* animated gradient text — "lamp" of white↔orange light sliding inside the letters */
+@keyframes su-textShine {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 200% 50%;
+  }
+}
+.su-shine {
+  background-image: linear-gradient(
+    100deg,
+    #ff6b3a 0%,
+    #ff8a5b 18%,
+    #ffd9c2 34%,
+    #ffffff 50%,
+    #ffd9c2 66%,
+    #ff8a5b 82%,
+    #ff6b3a 100%
+  );
+  background-size: 200% auto;
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  animation: su-textShine 5s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .su-shine {
+    animation: none;
+  }
+}
+
+/* count-up number reveal */
+@keyframes su-countUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* gentle vertical wave for the chart lines — loops up and down */
+@keyframes su-waveY {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+@keyframes su-waveY2 {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(5px);
+  }
+}
+
+/* floating emoji */
+@keyframes su-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-6px) rotate(-4deg);
+  }
+}
+
+/* scroll reveal — element starts hidden, .is-visible animates it in */
+.su-reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition:
+    opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+.su-reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .su-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* utility */
+.su-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  width: 100%;
+}
+.su-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Responsive helpers. These ONLY take effect under the breakpoints below, so
+   desktop rendering is unchanged. Applied via className alongside inline styles
+   (a class with !important beats an inline style, which is what we need here to
+   override the fixed inline grids on small screens). */
+
+/* generic: collapse any multi-column grid to a single column on tablet/phone */
+@media (max-width: 900px) {
+  .su-stack-md {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* app world page: tank + side stats → stacked */
+@media (max-width: 1000px) {
+  .su-world-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* species collection grid: 6 → 3 cols on tablet, 2 on phone */
+@media (max-width: 900px) {
+  .su-species-grid {
+    grid-template-columns: repeat(3, 1fr) !important;
+  }
+  .su-species-grid > .su-span-all {
+    grid-column: 1 / -1 !important;
+  }
+}
+@media (max-width: 560px) {
+  .su-species-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+}
+
+/* landing hero: tighten type + let the caption shrink on phones */
+@media (max-width: 760px) {
+  .su-hero-h1 {
+    font-size: clamp(36px, 11vw, 54px) !important;
+  }
+  .su-hero-caption {
+    bottom: 16px !important;
+    right: 16px !important;
+  }
+  .su-hero-logo {
+    display: none !important;
+  }
+}
+
+/* generic two-column landing sections → stack under 760px */
+@media (max-width: 760px) {
+  .su-cols-2 {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* sidebar: hide on phones; show the compact top-bar nav instead */
+.su-mobile-nav {
+  display: none;
+}
+@media (max-width: 720px) {
+  .su-app-sidebar {
+    display: none !important;
+  }
+  .su-mobile-nav {
+    display: flex !important;
+  }
+}
+
+/* shrink generous section padding on phones */
+@media (max-width: 560px) {
+  .su-pad-responsive {
+    padding-left: 18px !important;
+    padding-right: 18px !important;
+  }
+}
+
+/* hide non-essential bits on phones to make room */
+@media (max-width: 560px) {
+  .su-hide-phone {
+    display: none !important;
+  }
+}

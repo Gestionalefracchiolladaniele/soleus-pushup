@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Garden plants check</title>
+<style>
+body{margin:0;background:#0C2430;color:#9DB8B5;font-family:Inter,sans-serif;padding:30px}
+h2{color:#EAF6F4;font-size:18px}
+.grid{display:grid;grid-template-columns:repeat(8,1fr);gap:12px;max-width:1100px}
+.cell{background:#13303a;border:1px solid rgba(255,255,255,.06);border-radius:14px;padding:10px 6px 8px;text-align:center}
+.cell svg{width:100%;height:64px;display:block}
+.cell .n{font-size:10px;margin-top:5px}
+.bar{display:flex;align-items:center;gap:10px;margin:20px 0 6px}
+.bar input{flex:1;accent-color:#FF8A5B}
+.scene{position:relative;height:280px;border-radius:16px;overflow:hidden;max-width:900px;border:1px solid rgba(255,255,255,.07)}
+</style></head><body>
+<h2>🌱 Garden — plant silhouettes (vivid)</h2>
+<div class="grid" id="grid"></div>
+<script>
+const STEM='#3F7A3F', P={body:'#EC4899',fin:'#F9A8D4',accent:'#BE185D'};
+const G={body:'#16A34A',fin:'#4ADE80',accent:'#15803D'};
+const Y={body:'#FACC15',fin:'#FDE68A',accent:'#CA8A04'};
+const V={body:'#A855F7',fin:'#D8B4FE',accent:'#7E22CE'};
+// minimal re-impl of the shapes for visual check (mirrors GardenView path data)
+function S(species,p){
+ const r=(n)=>n.toFixed(1);
+ switch(species){
+  case 'daisy':{let pe='';for(let i=0;i<11;i++){const a=i/11*Math.PI*2,x=32+Math.cos(a)*12,y=18+Math.sin(a)*12;pe+=`<ellipse cx="${r(x)}" cy="${r(y)}" rx="5" ry="3" fill="${p.body}" transform="rotate(${(a*180/Math.PI+90).toFixed(0)} ${r(x)} ${r(y)})"/>`}return `<path d="M32 26v20" stroke="${STEM}" stroke-width="2.5"/><g>${pe}</g><circle cx="32" cy="18" r="6" fill="${p.accent}"/>`}
+  case 'rose':return `<path d="M32 36v10" stroke="${STEM}" stroke-width="2.6"/><path d="M32 10c8 0 13 6 13 13s-6 13-13 13-13-5-13-13 5-13 13-13z" fill="${p.body}"/><path d="M32 14a9 9 0 019 9 6 6 0 01-9 5 6 6 0 01-9-5 9 9 0 019-9z" fill="${p.fin}" opacity=".85"/><circle cx="32" cy="22" r="4" fill="${p.accent}"/>`;
+  case 'tulip':return `<path d="M32 24v22" stroke="${STEM}" stroke-width="2.6"/><path d="M22 20q0-12 10-12t10 12q0 4-4 4-2-5-6-5t-6 5q-4 0-4-4z" fill="${p.body}"/>`;
+  case 'sunflower':{let pe='';for(let i=0;i<14;i++){const a=i/14*Math.PI*2,x=32+Math.cos(a)*13,y=18+Math.sin(a)*13;pe+=`<path d="M${r(x)} ${r(y)}l${r(Math.cos(a)*6)} ${r(Math.sin(a)*6)}" stroke="${p.body}" stroke-width="5" stroke-linecap="round"/>`}return `<path d="M32 28v18" stroke="${STEM}" stroke-width="3"/>${pe}<circle cx="32" cy="18" r="8" fill="#6B4A1E"/>`}
+  case 'lavender':{let pe='';[[26,22],[38,22],[32,16]].forEach(([x,y])=>{for(let i=0;i<5;i++)pe+=`<circle cx="${x}" cy="${y-i*4}" r="${3-i*0.3}" fill="${i%2?p.fin:p.body}"/>`});return `<path d="M26 46q4-16 4-22M38 46q-4-16-4-22M32 46V18" stroke="${STEM}" stroke-width="2.2" fill="none"/>${pe}`}
+  case 'fern':{let pe='';for(let i=0;i<7;i++){const y=14+i*4.5,l=11-i*1.1;pe+=`<path d="M32 ${y}q-${l} -2 -${l+2} -5M32 ${y}q${l} -2 ${l+2} -5" stroke="${p.body}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`}return `<path d="M32 46q0-22 0-34" stroke="${p.body}" stroke-width="3" fill="none"/>${pe}`}
+  case 'tree':return `<path d="M32 46V20" stroke="#6B4A2A" stroke-width="4"/><circle cx="22" cy="20" r="9" fill="${p.body}"/><circle cx="42" cy="20" r="9" fill="${p.body}"/><circle cx="32" cy="13" r="12" fill="${p.body}"/>`;
+  case 'orchid':{let pe='';[16,24,32].forEach(y=>{pe+=`<ellipse cx="26" cy="${y}" rx="5" ry="3.5" fill="${p.body}"/><ellipse cx="38" cy="${y}" rx="5" ry="3.5" fill="${p.body}"/><ellipse cx="32" cy="${y+1}" rx="3.5" ry="4" fill="${p.fin}"/><circle cx="32" cy="${y}" r="1.6" fill="${p.accent}"/>`});return `<path d="M34 16v30" stroke="${STEM}" stroke-width="2.2"/>${pe}`}
+  case 'monstera':return `<path d="M32 46V30" stroke="${STEM}" stroke-width="2.6"/><path d="M32 32q-16-2-16-16 0-6 4-8 4 4 5 2t5 0 5 2 5 0 5-2q4 2 4 8 0 14-16 16z" fill="${p.body}"/>`;
+  case 'lotus':return `<path d="M32 32v14" stroke="${STEM}" stroke-width="2.4"/><path d="M32 24q-14 0-14-10 8-2 14 6 6-8 14-6 0 10-14 10z" fill="${p.body}"/><path d="M32 24q-8 0-9-8 5-1 9 4 4-5 9-4-1 8-9 8z" fill="${p.fin}"/>`;
+  case 'bonsai':return `<path d="M32 46q-2-12 0-18 2-4 6-6" stroke="#6B4A2A" stroke-width="4" fill="none"/><ellipse cx="40" cy="18" rx="11" ry="7" fill="${p.body}"/><ellipse cx="26" cy="22" rx="8" ry="5" fill="${p.body}"/>`;
+  case 'poppy':return `<path d="M32 28v18" stroke="${STEM}" stroke-width="2.4"/><path d="M32 20q-13-6-12-14 8 1 12 9z" fill="${p.body}"/><path d="M32 20q13-6 12-14-8 1-12 9z" fill="${p.body}"/><path d="M32 22q-10 4-9 12 7-1 9-8z" fill="${p.fin}"/><path d="M32 22q10 4 9 12-7-1-9-8z" fill="${p.fin}"/><circle cx="32" cy="20" r="4" fill="${p.accent}"/>`;
+  case 'spire':{let pe='';for(let i=0;i<6;i++){const y=14+i*5,w=4+i*0.8;pe+=`<ellipse cx="${32-w}" cy="${y}" rx="3.5" ry="3" fill="${i%2?p.fin:p.body}"/><ellipse cx="${32+w}" cy="${y}" rx="3.5" ry="3" fill="${i%2?p.body:p.fin}"/>`}return `<path d="M32 12v34" stroke="${STEM}" stroke-width="2.6"/>${pe}`}
+  case 'pompom':{let pe='';for(let i=0;i<14;i++){const a=i/14*Math.PI*2,rr=i%2?11:7;pe+=`<circle cx="${r(32+Math.cos(a)*rr)}" cy="${r(20+Math.sin(a)*rr)}" r="3.6" fill="${i%3?p.body:p.fin}"/>`}return `<path d="M32 30v16" stroke="${STEM}" stroke-width="2.4"/>${pe}<circle cx="32" cy="20" r="4" fill="${p.fin}"/>`}
+  case 'hibiscus':{let pe='';for(let i=0;i<5;i++){const a=i/5*Math.PI*2-Math.PI/2;pe+=`<circle cx="${r(32+Math.cos(a)*9)}" cy="${r(20+Math.sin(a)*9)}" r="7" fill="${p.body}"/>`}return `<path d="M32 30v16" stroke="${STEM}" stroke-width="2.4"/>${pe}<circle cx="32" cy="20" r="5" fill="${p.fin}"/>`}
+  case 'heliconia':return `<path d="M30 46V18" stroke="${STEM}" stroke-width="2.6"/><path d="M30 30l14-6-2 6 8-2-4 6 6 0-10 6-12-4z" fill="${p.body}"/><path d="M30 22l10-4-2 5 7-1-9 5-8-2z" fill="${p.fin}"/>`;
+  case 'palm':{let pe='';[-1,-0.5,0,0.5,1].forEach(d=>{pe+=`<path d="M32 16q${d*22} ${4+Math.abs(d)*4} ${d*26} 14" stroke="${p.body}" stroke-width="4" fill="none" stroke-linecap="round"/>`});return `<path d="M32 46V16" stroke="#6B4A2A" stroke-width="3.5"/>${pe}`}
+  default:return `<circle cx="32" cy="24" r="12" fill="${p.body}"/>`;
+ }
+}
+const items=[['daisy',Y,'Daisy'],['poppy',P,'Poppy'],['tulip',Y,'Tulip'],['rose',P,'Rose'],['sunflower',Y,'Sunflower'],['lavender',V,'Lavender'],['spire',P,'Foxglove'],['pompom',G,'Hydrangea'],['fern',G,'Fern'],['tree',G,'Tree'],['bonsai',G,'Bonsai'],['lotus',P,'Lotus'],['orchid',V,'Orchid'],['monstera',G,'Monstera'],['palm',G,'Palm'],['heliconia',Y,'Heliconia'],['hibiscus',P,'Hibiscus']];
+document.getElementById('grid').innerHTML=items.map(([sp,p,n])=>`<div class="cell"><svg viewBox="0 0 64 48">${S(sp,p)}</svg><div class="n">${n}</div></div>`).join('');
+</script>
+</body></html>

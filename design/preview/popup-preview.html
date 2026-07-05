@@ -1,0 +1,45 @@
+<!doctype html>
+<html><head><meta charset="utf-8"/>
+<style>
+  :root{--bg-deep:#0a1f2b;--bg-glass:rgba(255,255,255,.04);--brand-bright:#5eead4;--positive:#5eead4;--text-high:#eaf6f4;--text-mid:#9db8b5;--text-low:#5e7b78;--tank-top:#0d1e2a;--tank-mid:#091824;--tank-bottom:#061520;--brand-deep:#0d9488;--coral:#ff8a5b;--radius-lg:16px;}
+  body{margin:0;background:#06151e;font-family:'Segoe UI',sans-serif;padding:24px;display:flex;gap:24px;}
+  .su-popup{width:300px;padding:14px;background:var(--bg-deep);border-radius:12px;box-shadow:0 8px 40px rgba(0,0,0,.5);}
+  .su-tank{position:relative;border-radius:var(--radius-lg);overflow:hidden;box-shadow:0 0 24px rgba(45,212,191,.25);aspect-ratio:4/3;background:linear-gradient(180deg,var(--tank-top),var(--tank-mid) 55%,var(--tank-bottom));}
+  .water{position:absolute;inset:0;background:radial-gradient(120% 80% at 50% 0%,rgba(94,234,212,.18),rgba(45,212,191,.08) 40%,transparent 75%)}
+  .murk{position:absolute;inset:0;background:linear-gradient(180deg,transparent,rgba(58,90,86,.55))}
+  .fish{position:absolute;transform:translate(-50%,-50%)}
+  .countdown{position:absolute;inset:0;display:grid;place-items:center;font-size:72px;font-weight:800;color:#eaf6f4;text-shadow:0 0 24px rgba(45,212,191,.6)}
+  .celebrate{position:absolute;inset:0;background:radial-gradient(circle at 50% 60%,rgba(255,200,97,.35),transparent 60%)}
+  .su-instruction{margin:12px 0 0;font-size:13px;line-height:1.4;color:var(--text-mid);text-align:center}
+  .su-stats{display:flex;justify-content:space-between;align-items:baseline;margin-top:10px}
+  .su-reps{font-size:28px;font-weight:800;color:var(--brand-bright)}
+  .su-time{font-size:14px;color:var(--text-low)}
+  .su-message{margin:14px 0 4px;text-align:center;font-size:15px;font-weight:600;color:var(--positive)}
+  .su-skip{display:block;margin:10px auto 0;background:none;border:none;color:var(--text-low);font-size:12px}
+  h3{color:#9db8b5;font-weight:600;font-size:12px;margin:0 0 8px}
+</style></head><body>
+<script>
+  function fishSvg(species,p){const id='g'+Math.random().toString(36).slice(2,7);const fill=`url(#${id})`;
+    const defs=`<defs><radialGradient id="${id}" cx="40%" cy="35%" r="70%"><stop offset="0%" stop-color="${p.fin}"/><stop offset="100%" stop-color="${p.body}"/></radialGradient></defs>`;
+    const sh={small:`<ellipse cx="28" cy="24" rx="14" ry="10" fill="${fill}"/><path d="M40 24l12-7v14z" fill="${p.fin}"/><circle cx="22" cy="21" r="1.8" fill="#0A1F2B"/>`,
+      long:`<path d="M6 24q12-9 36-6c8 1 16 3 16 6s-8 5-16 6c-24 3-36-6-36-6z" fill="${fill}"/><circle cx="48" cy="22" r="1.8" fill="#0A1F2B"/>`,
+      round:`<ellipse cx="30" cy="24" rx="16" ry="14" fill="${fill}"/><path d="M44 24l14-9v18z" fill="${p.fin}"/><circle cx="24" cy="20" r="2" fill="#0A1F2B"/>`};
+    return `<svg viewBox="0 0 64 48" width="34" height="34">${defs}${sh[species]||sh.small}</svg>`;}
+  const P={teal:{body:'#2DD4BF',fin:'#5EEAD4'},bright:{body:'#5EEAD4',fin:'#A7F3E8'},coral:{body:'#FF8A5B',fin:'#FFB088'}};
+  function tank(cleared){let fishes='';const f=[['small','teal',20,30],['long','coral',60,55],['round','bright',40,70]];
+    f.forEach(([s,t,x,y])=>fishes+=`<div class="fish" style="left:${x}%;top:${y}%">${fishSvg(s,P[t])}</div>`);
+    return `<div class="water"></div><div class="murk" style="clip-path:inset(${cleared*100}% 0 0 0)"></div>${fishes}`;}
+  document.body.innerHTML=`
+    <div><h3>ACTIVE — timer running (~55%)</h3><div class="su-popup">
+      <div class="su-tank">${tank(.55)}</div>
+      <p class="su-instruction">Sit tall, feet flat. Lift your heels as high as you can, then lower slowly. Keep a steady rhythm.</p>
+      <div class="su-stats"><span class="su-reps">16/30</span><span class="su-time">28s</span></div>
+      <button class="su-skip">Skip</button></div></div>
+    <div><h3>COUNTDOWN — 3·2·1</h3><div class="su-popup">
+      <div class="su-tank">${tank(0)}<div class="countdown">3</div></div>
+      <p class="su-instruction" style="color:var(--brand-bright)">Get ready — lift your heels.</p>
+      <button class="su-skip">Skip</button></div></div>
+    <div><h3>DONE — auto, clear water + benefit</h3><div class="su-popup">
+      <div class="su-tank">${tank(1)}<div class="celebrate"></div></div>
+      <p class="su-message">Done! More energy for the next hours.</p></div></div>`;
+</script></body></html>

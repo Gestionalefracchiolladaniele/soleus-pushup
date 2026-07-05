@@ -1,0 +1,19 @@
+{
+  "name": "soleup",
+  "private": true,
+  "version": "0.1.0",
+  "description": "SoleUp — desk soleus-activation app (web + Chrome extension)",
+  "scripts": {
+    "dev:web": "pnpm --filter @soleup/web dev",
+    "build:web": "pnpm --filter @soleup/web build",
+    "dev:extension": "pnpm --filter @soleup/extension dev",
+    "build:extension": "pnpm --filter @soleup/extension build",
+    "lint": "pnpm -r lint",
+    "format": "prettier --write \"**/*.{ts,tsx,css,md,json}\""
+  },
+  "devDependencies": {
+    "prettier": "^3.3.3",
+    "typescript": "^5.6.3"
+  },
+  "packageManager": "pnpm@9.12.0"
+}

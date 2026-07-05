@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Hive check</title>
+<style>
+body{margin:0;background:#2E1C06;color:#FBBF24;font-family:Inter,sans-serif;padding:30px}
+h2{color:#EAF6F4;font-size:18px}
+.grid{display:grid;grid-template-columns:repeat(8,1fr);gap:12px;max-width:1100px}
+.cell{background:#4A2E0A;border:1px solid rgba(255,255,255,.06);border-radius:14px;padding:10px 6px 8px;text-align:center}
+.cell svg{width:100%;height:60px;display:block}
+.cell .n{font-size:10px;margin-top:5px}
+.scene{position:relative;height:200px;border-radius:14px;overflow:hidden;max-width:520px;margin-top:20px;background:linear-gradient(180deg,#5A3A10,#2E1C06)}
+.bar{display:flex;align-items:center;gap:10px;margin:14px 0;max-width:520px}
+.bar input{flex:1;accent-color:#FF8A5B}
+</style></head><body>
+<h2>🐝 Hive — silhouettes + honeycomb fill (top→down)</h2>
+<div class="grid" id="grid"></div>
+<div class="scene" id="scene"></div>
+<div class="bar"><label style="font-size:12px">⏱ progress</label><input type="range" min="0" max="100" value="60" oninput="fill(+this.value/100)"><span id="pct" style="font-family:Sora;color:#FBBF24">60%</span></div>
+<script>
+const EYE='#0A1F2B';
+const GO={body:'#EAB308',fin:'#FDE68A',accent:'#A16207'};
+const BR={body:'#F59E0B',fin:'#FCD34D',accent:'#B45309'};
+const TE={body:'#D97706',fin:'#FBBF24',accent:'#92400E'};
+const CO={body:'#C2410C',fin:'#FB923C',accent:'#7C2D12'};
+function S(sp,p){switch(sp){
+ case 'queen':return `<ellipse cx="19" cy="17" rx="11" ry="5.5" fill="#FFF" opacity=".5" transform="rotate(-20 19 17)"/><ellipse cx="37" cy="17" rx="11" ry="5.5" fill="#FFF" opacity=".5" transform="rotate(20 37 17)"/><ellipse cx="30" cy="26" rx="20" ry="9" fill="${p.body}"/><path d="M22 19v14M30 18v16M38 19v14M46 20v12" stroke="${p.accent}" stroke-width="2.4"/><circle cx="51" cy="24" r="5" fill="${p.body}"/><path d="M47 13l2 5 3-4 1 5 3-4 1 6h-12z" fill="${p.fin}"/><circle cx="51" cy="24" r="1.4" fill="${EYE}"/>`;
+ case 'drone':return `<ellipse cx="22" cy="17" rx="12" ry="6" fill="#FFF" opacity=".45" transform="rotate(-20 22 17)"/><ellipse cx="40" cy="17" rx="12" ry="6" fill="#FFF" opacity=".45" transform="rotate(20 40 17)"/><ellipse cx="30" cy="26" rx="15" ry="11" fill="${p.body}"/><path d="M24 17v18M31 16v20M38 17v18" stroke="${p.accent}" stroke-width="3"/><ellipse cx="46" cy="24" rx="6" ry="5.5" fill="${p.body}"/><circle cx="44" cy="22" r="2" fill="${EYE}"/><circle cx="49" cy="22" r="2" fill="${EYE}"/>`;
+ case 'forager':return `<ellipse cx="22" cy="18" rx="10" ry="5.5" fill="#FFF" opacity=".5" transform="rotate(-22 22 18)"/><ellipse cx="40" cy="18" rx="10" ry="5.5" fill="#FFF" opacity=".5" transform="rotate(22 40 18)"/><ellipse cx="30" cy="26" rx="13" ry="9" fill="${p.body}"/><path d="M24 19v14M30 18v16M36 19v14" stroke="${p.accent}" stroke-width="2.6"/><circle cx="44" cy="24" r="5" fill="${p.body}"/><circle cx="45" cy="23" r="1.4" fill="${EYE}"/><circle cx="19" cy="33" r="3.5" fill="${p.fin}"/>`;
+ case 'worker':return `<ellipse cx="22" cy="18" rx="10" ry="5.5" fill="#FFF" opacity=".5" transform="rotate(-22 22 18)"/><ellipse cx="40" cy="18" rx="10" ry="5.5" fill="#FFF" opacity=".5" transform="rotate(22 40 18)"/><ellipse cx="30" cy="26" rx="13" ry="9" fill="${p.body}"/><path d="M24 19v14M30 18v16M36 19v14" stroke="${p.accent}" stroke-width="2.6"/><circle cx="44" cy="24" r="5" fill="${p.body}"/><circle cx="45" cy="23" r="1.4" fill="${EYE}"/>`;
+ case 'honeycell':return `<path d="M32 6l16 9v18l-16 9-16-9V15z" fill="${p.accent}" opacity=".5"/><path d="M32 12l11 6v12l-11 6-11-6V18z" fill="${p.body}"/><ellipse cx="32" cy="20" rx="8" ry="4.5" fill="${p.fin}"/>`;
+ case 'cappedcell':return `<path d="M32 6l16 9v18l-16 9-16-9V15z" fill="${p.accent}" opacity=".5"/><path d="M32 12l11 6v12l-11 6-11-6V18z" fill="${p.body}"/><ellipse cx="32" cy="24" rx="11" ry="11" fill="${p.fin}" opacity=".85"/>`;
+ case 'broodcell':return `<path d="M32 6l15 8v17l-15 8-15-8V14z" fill="${p.accent}" opacity=".45"/><path d="M14 28q2-7 9-7t9 4 9 4 9-2q1 7-7 10-6 2-11-1-5 3-11 1-7-3-7-9z" fill="${p.body}"/><circle cx="22" cy="25" r="2" fill="${p.fin}"/><circle cx="32" cy="23" r="2" fill="${p.fin}"/><circle cx="42" cy="24" r="2" fill="${p.fin}"/>`;
+ case 'queencell':return `<path d="M32 8q9 0 9 12t-3 18q-6 4-12 0-3-6-3-18t9-12z" fill="${p.body}"/><path d="M28 18q4 3 8 0M28 26q4 3 8 0M28 34q4 3 8 0" stroke="${p.accent}" stroke-width="1.4" fill="none" opacity=".5"/>`;
+ case 'pollen':return `<circle cx="24" cy="28" r="9" fill="${p.body}"/><circle cx="38" cy="22" r="8" fill="${p.body}"/><circle cx="40" cy="34" r="6.5" fill="${p.fin}"/>`;
+ case 'larva':return `<path d="M14 28q2-8 9-8t9 4 9 4 9-2q1 8-7 11-6 2-11-1-5 3-11 1-7-3-7-9z" fill="${p.body}"/><circle cx="20" cy="24" r="2.5" fill="${p.fin}"/><circle cx="30" cy="22" r="2.5" fill="${p.fin}"/>`;
+ case 'egg':return `<ellipse cx="26" cy="28" rx="4" ry="9" fill="${p.body}" transform="rotate(-12 26 28)"/><ellipse cx="34" cy="26" rx="4" ry="9" fill="${p.body}" transform="rotate(8 34 26)"/><ellipse cx="42" cy="28" rx="4" ry="8" fill="${p.fin}" transform="rotate(16 42 28)"/>`;
+ case 'pupa':return `<ellipse cx="32" cy="26" rx="12" ry="15" fill="${p.body}"/><path d="M23 20q9 4 18 0M22 28q10 4 20 0M23 36q9 3 18 0" stroke="${p.accent}" stroke-width="1.4" fill="none" opacity=".5"/>`;
+ case 'wax':return `<path d="M32 12l14 8v16l-14 8-14-8V20z" fill="${p.body}" opacity=".7"/><path d="M32 12l14 8v16l-14 8-14-8V20z" fill="none" stroke="${p.fin}" stroke-width="1.5"/>`;
+ case 'nectar':return `<path d="M32 10q9 12 9 20a9 9 0 01-18 0c0-8 9-20 9-20z" fill="${p.body}" opacity=".9"/>`;
+ case 'propolis':return `<ellipse cx="30" cy="28" rx="12" ry="10" fill="${p.body}"/><ellipse cx="40" cy="22" rx="7" ry="6" fill="${p.fin}"/>`;
+ case 'royaljelly':return `<path d="M16 30q0-10 16-10t16 10q0 6-16 6t-16-6z" fill="${p.body}"/><path d="M20 32q12 4 24 0" stroke="${p.fin}" stroke-width="2" fill="none" stroke-linecap="round" opacity=".7"/>`;
+ case 'comb':return [[22,18],[34,18],[28,28],[40,28],[22,36],[34,36]].map((c,i)=>`<path d="M${c[0]} ${c[1]-7}l6 4v8l-6 4-6-4v-8z" fill="${i%2?p.fin:p.body}" stroke="${p.accent}" stroke-width="1"/>`).join('');
+ case 'honeypot':return `<ellipse cx="32" cy="28" rx="14" ry="13" fill="${p.body}"/><ellipse cx="32" cy="18" rx="9" ry="4" fill="${p.accent}" opacity=".6"/><ellipse cx="32" cy="18" rx="6" ry="2.5" fill="${p.fin}"/>`;
+ case 'mudcell':return `<rect x="18" y="14" width="28" height="24" rx="4" fill="${p.body}"/><ellipse cx="32" cy="26" rx="7" ry="9" fill="${p.accent}" opacity=".5"/>`;
+ case 'tube':return `<rect x="14" y="18" width="36" height="14" rx="7" fill="${p.body}"/><ellipse cx="18" cy="25" rx="3" ry="6" fill="${p.accent}"/>`;
+ default:return `<ellipse cx="32" cy="26" rx="12" ry="10" fill="${p.body}"/>`;
+}}
+const items=[['queen',GO,'Queen'],['drone',BR,'Drone'],['worker',TE,'Worker'],['forager',BR,'Forager'],['honeycell',GO,'Honey cell'],['cappedcell',TE,'Capped'],['broodcell',TE,'Brood'],['queencell',CO,'Queen cell'],['pollen',GO,'Pollen'],['larva',GO,'Larva'],['egg',BR,'Egg'],['pupa',GO,'Pupa'],['royaljelly',BR,'Royal jelly'],['nectar',GO,'Nectar'],['propolis',CO,'Propolis'],['wax',BR,'Wax'],['comb',GO,'Comb'],['honeypot',GO,'Honey pot'],['mudcell',GO,'Mud cell'],['tube',TE,'Tube']];
+document.getElementById('grid').innerHTML=items.map(([sp,p,n])=>`<div class="cell"><svg viewBox="0 0 64 48">${S(sp,p)}</svg><div class="n">${n}</div></div>`).join('');
+// honeycomb scene
+const cells=[];const cols=7,rows=4;
+let svg='<svg viewBox="0 0 110 48" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0;width:100%;height:100%">';
+for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const x=c*14.5+(r%2?7.25:0)+4,y=r*10+6;cells.push({x,y,row:r});svg+=`<path d="M${x+5} ${y}l5 3v5l-5 3-5-3v-5z" fill="#3A2A0E" stroke="#5C3D12" stroke-width=".6"/><path class="f" data-row="${r}" d="M${x+5} ${y}l5 3v5l-5 3-5-3v-5z" fill="#FBBF24" opacity="0"/>`;}
+svg+='</svg>';
+document.getElementById('scene').innerHTML=svg;
+function fill(f){document.getElementById('pct').textContent=Math.round(f*100)+'%';document.querySelectorAll('.f').forEach(p=>{const row=+p.dataset.row;const th=row/(rows+1);const local=Math.max(0,Math.min(1,(f-th)*(rows+1)));p.setAttribute('opacity',(local*.95).toFixed(2));});}
+fill(.6);
+</script></body></html>

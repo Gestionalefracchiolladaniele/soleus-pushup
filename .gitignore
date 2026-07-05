@@ -1,0 +1,28 @@
+# dependencies
+node_modules/
+.pnpm-store/
+
+# builds
+web/.next/
+web/out/
+extension/dist/
+shared/dist/
+*.tsbuildinfo
+
+# env
+.env
+.env*.local
+!.env.example
+
+# editor / os
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# supabase
+supabase/.branches/
+supabase/.temp/
+
+# scratch visual-validation renders
+design/preview/*.png

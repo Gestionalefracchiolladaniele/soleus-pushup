@@ -1,0 +1,217 @@
+/* ── Garden world ── plant colours live ONLY here; brand stays orange.
+   Timer = sun arc + plants grey→vivid; background (sky+meadow) stays fixed. */
+
+.gd-garden {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 16px;
+  --gd-sky-top: #7ec8e3;
+  --gd-sky-mid: #a8dcf0;
+  --gd-field: #3f7a33;
+  --gd-tint: 167, 220, 240;
+  --gd-ray: 255, 243, 191;
+  --gd-mote: 255, 255, 255;
+  --gd-decor-a-from: #2f6b33;
+  --gd-decor-a-to: #6fcf67;
+  --gd-decor-b-from: #4d7c0f;
+  --gd-decor-b-to: #a3e635;
+  --gd-soil: #274d1c;
+}
+.gd-garden--popup { border-radius: 12px; }
+
+/* fixed background layers (never recoloured by the timer) */
+.gd-sky {
+  position: absolute;
+  left: 0; right: 0; top: 0;
+  height: 28%;
+  background: linear-gradient(180deg, var(--gd-sky-top), var(--gd-sky-mid));
+}
+.gd-field {
+  position: absolute;
+  left: 0; right: 0; top: 24%; bottom: 0;
+  background: linear-gradient(180deg, var(--gd-field), color-mix(in srgb, var(--gd-soil) 60%, var(--gd-field)) 70%, var(--gd-soil));
+}
+.gd-grass-texture {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 44%;
+  background-image: repeating-linear-gradient(
+    90deg,
+    transparent 0 9px,
+    rgba(0, 0, 0, 0.10) 9px 11px
+  );
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 60%);
+  mask-image: linear-gradient(180deg, transparent, #000 60%);
+  opacity: 0.5;
+}
+
+/* sun + glow (the timer) */
+.gd-sun {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffe9a8, #ffc861 55%, rgba(255, 200, 97, 0) 72%);
+  filter: blur(0.5px);
+  pointer-events: none;
+}
+.gd-sunglow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(70% 70% at 50% 8%, rgba(255, 200, 97, 0.5), rgba(255, 138, 91, 0.16) 45%, transparent 72%);
+}
+
+/* clouds */
+.gd-cloud {
+  position: absolute;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.55);
+  filter: blur(1px);
+  animation: gd-cloud-drift linear infinite;
+}
+.gd-cloud--1 { left: 18%; top: 7%; width: 48px; height: 14px; animation-duration: 26s; }
+.gd-cloud--2 { left: 60%; top: 12%; width: 38px; height: 12px; animation-duration: 34s; animation-delay: -12s; opacity: 0.7; }
+@keyframes gd-cloud-drift {
+  from { transform: translateX(-26px); }
+  to { transform: translateX(60px); }
+}
+
+/* plants layer (the only thing the timer recolours, via inline filter) */
+.gd-plants { position: absolute; inset: 0; transition: filter 0.25s ease; }
+.gd-plant { position: absolute; transform: translate(-50%, -50%); }
+
+/* rooted sway from the base */
+.gd-sway {
+  display: block;
+  transform-origin: bottom center;
+  animation: gd-sway ease-in-out infinite;
+}
+@keyframes gd-sway {
+  0% { transform: rotate(-3.5deg) translateX(-1px); }
+  50% { transform: rotate(3.5deg) translateX(1px); }
+  100% { transform: rotate(-3.5deg) translateX(-1px); }
+}
+/* sub-part flutter — uses viewBox coords for transform-origin */
+.g-petal, .g-leaf { transform-box: view-box; }
+.g-petal { animation: gd-petal 2.6s ease-in-out infinite; }
+.g-leaf { animation: gd-leaf 3s ease-in-out infinite; }
+@keyframes gd-petal { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+@keyframes gd-leaf { 0%, 100% { transform: rotate(-2.5deg); } 50% { transform: rotate(2.5deg); } }
+
+.gd-nametag {
+  position: absolute;
+  left: 50%;
+  top: -14px;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  color: #eaf6f4;
+  background: rgba(10, 31, 43, 0.7);
+  padding: 1px 6px;
+  border-radius: 8px;
+  pointer-events: none;
+}
+
+/* floating motes */
+.gd-mote {
+  position: absolute;
+  width: 4px; height: 4px;
+  border-radius: 50%;
+  background: rgba(var(--gd-mote), 0.85);
+  animation: gd-mote-rise linear infinite;
+}
+@keyframes gd-mote-rise {
+  0% { transform: translateY(0) translateX(0); opacity: 0; }
+  20% { opacity: 0.9; }
+  100% { transform: translateY(-90px) translateX(18px); opacity: 0; }
+}
+
+/* ── per-biome decor ── */
+.gd-decor { position: absolute; pointer-events: none; }
+
+/* meadow grass tufts */
+.gd-tuft {
+  bottom: 6%;
+  width: 26px;
+  background:
+    radial-gradient(60% 90% at 30% 100%, var(--gd-decor-a-to), transparent 70%),
+    radial-gradient(60% 90% at 70% 100%, var(--gd-decor-a-from), transparent 70%);
+  -webkit-mask-image: repeating-linear-gradient(85deg, #000 0 2px, transparent 2px 5px);
+  mask-image: repeating-linear-gradient(85deg, #000 0 2px, transparent 2px 5px);
+}
+.gd-tuft--1 { left: 8%; }
+.gd-tuft--2 { left: 78%; }
+.gd-tuft--3 { left: 50%; }
+.gd-tuft--4 { left: 32%; }
+
+/* rose trellis arch */
+.gd-arch { left: 50%; top: 20%; width: 70%; height: 60%; transform: translateX(-50%); }
+.gd-arch i {
+  position: absolute;
+  border: 3px solid color-mix(in srgb, var(--gd-decor-a-from) 70%, #6b4a2a);
+  border-bottom: none;
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+}
+.gd-arch i:nth-child(1) { inset: 0; }
+.gd-arch i:nth-child(2) { inset: 8% 6% 0 6%; opacity: 0.6; }
+.gd-arch i:nth-child(3) { inset: 16% 12% 0 12%; opacity: 0.4; }
+
+/* cottage picket fence */
+.gd-fence { left: 0; right: 0; bottom: 10%; height: 16%; display: flex; justify-content: space-around; padding: 0 6%; }
+.gd-fence i {
+  width: 7px;
+  height: 100%;
+  background: #e8e2d4;
+  border-radius: 3px 3px 0 0;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1);
+}
+
+/* zen raked sand + stones */
+.gd-sand { left: 0; right: 0; bottom: 0; height: 30%; }
+.gd-sand i {
+  position: absolute;
+  left: 6%; right: 6%;
+  height: 2px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.18);
+}
+.gd-sand i:nth-child(1) { bottom: 22%; }
+.gd-sand i:nth-child(2) { bottom: 15%; }
+.gd-sand i:nth-child(3) { bottom: 9%; }
+.gd-sand i:nth-child(4) { bottom: 4%; }
+.gd-stone {
+  bottom: 8%;
+  border-radius: 50% 50% 45% 45%;
+  background: radial-gradient(circle at 40% 30%, #8b8270, #4b4438);
+}
+.gd-stone--1 { left: 16%; width: 30px; height: 18px; }
+.gd-stone--2 { right: 20%; width: 22px; height: 13px; }
+
+/* tropical glasshouse panes + giant leaf */
+.gd-glass { inset: 0; }
+.gd-glass i {
+  position: absolute;
+  top: 0; bottom: 0;
+  width: 1px;
+  background: rgba(255, 255, 255, 0.12);
+}
+.gd-glass i:nth-child(1) { left: 22%; }
+.gd-glass i:nth-child(2) { left: 44%; }
+.gd-glass i:nth-child(3) { left: 66%; }
+.gd-glass i:nth-child(4) { left: 88%; }
+.gd-bigleaf {
+  bottom: 4%;
+  width: 40px;
+  background: linear-gradient(160deg, var(--gd-decor-a-to), var(--gd-decor-a-from));
+  border-radius: 0 80% 0 80%;
+  opacity: 0.5;
+  transform-origin: bottom center;
+  animation: gd-sway 6s ease-in-out infinite;
+}
+.gd-bigleaf--1 { left: 4%; }
+.gd-bigleaf--2 { right: 6%; transform: scaleX(-1); }
+
+@media (prefers-reduced-motion: reduce) {
+  .gd-garden * { animation: none !important; }
+}

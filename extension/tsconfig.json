@@ -1,0 +1,11 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "types": ["chrome", "vite/client"],
+    "paths": {
+      "@soleup/shared": ["../shared/src/index.ts"]
+    }
+  },
+  "include": ["src", "vite.config.ts", "manifest.json"]
+}

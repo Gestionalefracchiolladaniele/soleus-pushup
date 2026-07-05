@@ -1,0 +1,87 @@
+/**
+ * SoleUp theme — CSS custom properties mirroring tokens.ts.
+ * Imported once by web (globals.css) and extension (popup.css).
+ * BRAND vars are permanent; --water-* live only inside the aquarium.
+ */
+
+:root {
+  /* BRAND — backgrounds */
+  --bg-deep: #0a1f2b;
+  --bg-base: #0c2430;
+  --bg-elevated: #0e2a2e;
+  --bg-glass: rgba(255, 255, 255, 0.04);
+
+  /* BRAND — primary (warm energy = orange) */
+  --brand: #ff8a5b;
+  --brand-bright: #ffa074;
+  --brand-deep: #ff6b3a;
+
+  /* BRAND — warm accent */
+  --coral: #ff8a5b;
+  --coral-pressed: #ff6b3a;
+  --sun: #ffc861;
+
+  /* TEAL — kept for world / aquarium-linked indicators only */
+  --teal: #2dd4bf;
+  --teal-bright: #5eead4;
+  --teal-deep: #0d9488;
+
+  /* BRAND — text */
+  --text-high: #eaf6f4;
+  --text-mid: #9db8b5;
+  --text-low: #5e7b78;
+
+  /* BRAND — states (no aggressive red) */
+  --positive: #5eead4;
+  --neutral-down: #6b8a86;
+  --warning: #ffc861;
+
+  --border: rgba(255, 255, 255, 0.06);
+
+  /* WORLD / aquarium (scoped, but exposed for the component) */
+  --water-clear: #2dd4bf;
+  --water-glow: #5eead4;
+  --water-murky: #3a5a56;
+  --tank-top: #0d1e2a;
+  --tank-mid: #091824;
+  --tank-bottom: #061520;
+
+  /* radius */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-full: 9999px;
+
+  /* type */
+  --font-ui: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-display: 'Sora', 'Inter', system-ui, sans-serif;
+
+  /* glow shadows (soft, never hard black) */
+  --glow-brand: 0 0 24px rgba(255, 138, 91, 0.3);
+  --glow-coral: 0 0 28px rgba(255, 138, 91, 0.35);
+  --shadow-soft: 0 8px 32px rgba(0, 0, 0, 0.35);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg-deep);
+  color: var(--text-high);
+  font-family: var(--font-ui);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "SoleUp — Lift your heels, beat sitting",
+  "version": "0.1.0",
+  "description": "Gentle desk breaks: do the soleus push-up (heel raises) on a timer. Clean your aquarium, beat sitting.",
+  "action": {
+    "default_popup": "src/popup/index.html",
+    "default_icon": {
+      "16": "public/icons/icon-16.png",
+      "32": "public/icons/icon-32.png",
+      "48": "public/icons/icon-48.png",
+      "128": "public/icons/icon-128.png"
+    }
+  },
+  "icons": {
+    "16": "public/icons/icon-16.png",
+    "32": "public/icons/icon-32.png",
+    "48": "public/icons/icon-48.png",
+    "128": "public/icons/icon-128.png"
+  },
+  "background": {
+    "service_worker": "src/background/index.ts",
+    "type": "module"
+  },
+  "permissions": ["alarms", "notifications", "storage", "identity", "idle"],
+  "host_permissions": ["http://localhost:3000/*"]
+}

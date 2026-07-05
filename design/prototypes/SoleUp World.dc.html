@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@700;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #091820; overflow-x: hidden; font-family: 'Inter', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    @keyframes swimLR { from{transform:translateX(-90px)} to{transform:translateX(680px)} }
+    @keyframes swimRL { from{transform:translateX(680px)} to{transform:translateX(-90px)} }
+    @keyframes fishBob { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+    @keyframes bubbleRise { 0%{opacity:0.8;transform:translateY(0) scale(1)} 100%{opacity:0;transform:translateY(-130px) scale(1.4)} }
+    @keyframes rayPulse { 0%,100%{opacity:0.06} 50%{opacity:0.26} }
+    @keyframes seagrass { 0%,100%{transform:rotate(-6deg)} 50%{transform:rotate(6deg)} }
+    @keyframes dotPulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.4;transform:scale(0.8)} }
+    @keyframes breathe { 0%,100%{opacity:0.85} 50%{opacity:1} }
+    @keyframes lockFloat { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-3px)} }
+    @keyframes shimmer { 0%,100%{opacity:0.5} 50%{opacity:1} }
+  </style>
+</helmet>
+
+<div style="min-height:100vh; background:#091820; color:#EAF6F4; display:flex;">
+
+  <!-- ─── SIDEBAR ─── -->
+  <aside style="width:220px; flex-shrink:0; background:#0A1F2B; border-right:1px solid rgba(255,255,255,0.05); display:flex; flex-direction:column; padding:28px 0;">
+    <div style="display:flex; align-items:center; gap:9px; padding:0 22px; margin-bottom:36px;">
+      <img src="soleup-icon.png" width="28" height="28" alt="SoleUp" style="object-fit:contain; border-radius:7px;">
+      <span style="font-family:'Sora',sans-serif; font-size:15px; font-weight:700; color:#EAF6F4; letter-spacing:-0.02em;">SoleUp</span>
+    </div>
+    <nav style="display:flex; flex-direction:column; gap:2px; padding:0 12px; flex:1;">
+      <div style="display:flex; align-items:center; gap:11px; padding:10px 12px; border-radius:10px; cursor:pointer;" style-hover="background:rgba(255,255,255,0.04);">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="1" y="1" width="6" height="6" rx="1.5" fill="#5E7B78"></rect><rect x="9" y="1" width="6" height="6" rx="1.5" fill="#5E7B78" opacity="0.5"></rect><rect x="1" y="9" width="6" height="6" rx="1.5" fill="#5E7B78" opacity="0.5"></rect><rect x="9" y="9" width="6" height="6" rx="1.5" fill="#5E7B78" opacity="0.5"></rect></svg>
+        <span style="font-size:13px; font-weight:500; color:#5E7B78;">Dashboard</span>
+      </div>
+      <div style="display:flex; align-items:center; gap:11px; padding:10px 12px; border-radius:10px; cursor:pointer;" style-hover="background:rgba(255,255,255,0.04);">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 2C5.8 2 4 4.2 4 7V10.5L2.5 12h11L12 10.5V7C12 4.2 10.2 2 8 2Z" stroke="#5E7B78" stroke-width="1.3" fill="none" stroke-linecap="round"></path><path d="M6.5 12A1.5 1.5 0 0 0 9.5 12" stroke="#5E7B78" stroke-width="1.3" fill="none"></path></svg>
+        <span style="font-size:13px; font-weight:500; color:#5E7B78;">Reminders</span>
+      </div>
+      <!-- Active: World -->
+      <div style="display:flex; align-items:center; gap:11px; padding:10px 12px; border-radius:10px; background:rgba(255,138,91,0.1); border:1px solid rgba(255,138,91,0.18); cursor:pointer;">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 12V6l5-4 5 4v6H3Z" stroke="#FF8A5B" stroke-width="1.3" fill="none" stroke-linecap="round" stroke-linejoin="round"></path><rect x="6" y="9" width="4" height="3" rx="1" stroke="#FF8A5B" stroke-width="1.2" fill="none"></rect></svg>
+        <span style="font-size:13px; font-weight:600; color:#FF8A5B;">World</span>
+      </div>
+      <div style="display:flex; align-items:center; gap:11px; padding:10px 12px; border-radius:10px; cursor:pointer;" style-hover="background:rgba(255,255,255,0.04);">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><polyline points="2,12 5,7 8,9 11,4 14,6" stroke="#5E7B78" stroke-width="1.3" fill="none" stroke-linecap="round" stroke-linejoin="round"></polyline></svg>
+        <span style="font-size:13px; font-weight:500; color:#5E7B78;">Stats</span>
+      </div>
+      <div style="display:flex; align-items:center; gap:11px; padding:10px 12px; border-radius:10px; cursor:pointer;" style-hover="background:rgba(255,255,255,0.04);">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="6" r="3" stroke="#5E7B78" stroke-width="1.3" fill="none"></circle><path d="M2.5 14C2.5 11.5 5 9.5 8 9.5s5.5 2 5.5 4.5" stroke="#5E7B78" stroke-width="1.3" fill="none" stroke-linecap="round"></path></svg>
+        <span style="font-size:13px; font-weight:500; color:#5E7B78;">Settings</span>
+      </div>
+    </nav>
+    <!-- exercises total -->
+    <div style="margin:0 12px; background:rgba(255,138,91,0.06); border:1px solid rgba(255,138,91,0.16); border-radius:12px; padding:14px;">
+      <div style="display:flex; align-items:baseline; gap:7px; margin-bottom:6px;">
+        <span style="font-family:'Sora',sans-serif; font-size:24px; font-weight:800; color:#FF8A5B; letter-spacing:-0.03em;">47</span>
+        <span style="font-size:12px; color:#9DB8B5; font-weight:500;">exercises total</span>
+      </div>
+      <div style="background:rgba(255,255,255,0.06); border-radius:9999px; height:4px; overflow:hidden; margin-bottom:7px;">
+        <div style="height:100%; width:94%; background:linear-gradient(to right,#FF8A5B,#FFC861); border-radius:9999px;"></div>
+      </div>
+      <p style="font-size:11px; color:#5E7B78; line-height:1.5;">3 more → Clownfish!</p>
+    </div>
+  </aside>
+
+  <!-- ─── MAIN ─── -->
+  <main style="flex:1; display:flex; flex-direction:column; min-height:100vh; overflow-y:auto;">
+
+    <!-- Topbar -->
+    <header style="height:64px; border-bottom:1px solid rgba(255,255,255,0.05); display:flex; align-items:center; justify-content:space-between; padding:0 32px; flex-shrink:0; background:#091820;">
+      <div>
+        <p style="font-size:15px; font-weight:600; color:#EAF6F4; letter-spacing:-0.01em;">World</p>
+        <p style="font-size:12px; color:#5E7B78; margin-top:1px;">Active world: <span style="color:#2DD4BF;">Aquarium</span> · 3 of 24 species</p>
+      </div>
+      <div style="display:flex; align-items:center; gap:10px;">
+        <!-- World selector -->
+        <div style="display:flex; gap:6px; background:#0C2430; border-radius:12px; padding:5px; border:1px solid rgba(255,255,255,0.06);" id="world-tabs">
+          <button onclick="setWorldTab('aquarium')" id="wtab-aquarium" style="font-family:'Inter',sans-serif; font-size:12px; font-weight:600; padding:5px 14px; border-radius:8px; border:none; cursor:pointer; background:#2DD4BF; color:#0A1F2B;">🐟 Aquarium</button>
+          <button onclick="setWorldTab('next')" id="wtab-next" style="font-family:'Inter',sans-serif; font-size:12px; font-weight:500; padding:5px 14px; border-radius:8px; border:none; cursor:pointer; background:transparent; color:#5E7B78;">🔒 ???</button>
+        </div>
+        <!-- tab filter -->
+        <div style="display:flex; gap:5px;" id="fish-tabs">
+          <button onclick="setTab('all')"      id="tab-all"      style="font-family:'Inter',sans-serif; font-size:11px; font-weight:600; padding:5px 12px; border-radius:9999px; border:none; cursor:pointer; background:#FF8A5B; color:#0A1F2B;">All</button>
+          <button onclick="setTab('unlocked')" id="tab-unlocked" style="font-family:'Inter',sans-serif; font-size:11px; font-weight:500; padding:5px 12px; border-radius:9999px; border:1px solid rgba(255,255,255,0.07); cursor:pointer; background:transparent; color:#9DB8B5;">Unlocked</button>
+          <button onclick="setTab('locked')"   id="tab-locked"   style="font-family:'Inter',sans-serif; font-size:11px; font-weight:500; padding:5px 12px; border-radius:9999px; border:1px solid rgba(255,255,255,0.07); cursor:pointer; background:transparent; color:#9DB8B5;">Locked</button>
+        </div>
+        <div style="width:36px; height:36px; border-radius:50%; background:#FF8A5B; display:flex; align-items:center; justify-content:center; cursor:pointer;">
+          <span style="font-size:13px; font-weight:700; color:#0A1F2B;">M</span>
+        </div>
+      </div>
+    </header>
+
+    <div style="padding:24px 32px; display:flex; flex-direction:column; gap:22px;">
+
+      <!-- Live tank + stats -->
+      <div style="display:grid; grid-template-columns:1fr 300px; gap:20px;">
+
+        <!-- Tank -->
+        <div style="background:#0A1F2B; border-radius:20px; overflow:hidden; border:1px solid rgba(45,212,191,0.14); box-shadow:0 0 80px rgba(45,212,191,0.06);">
+          <div style="position:relative; height:260px; background:linear-gradient(to bottom,#0D1E2A 0%,#091824 55%,#061520 100%); overflow:hidden;">
+            <div style="position:absolute;inset:0;background:linear-gradient(to bottom,rgba(45,212,191,0.18) 0%,rgba(45,212,191,0.09) 50%,transparent 100%);animation:breathe 4s ease-in-out infinite;"></div>
+            <div style="position:absolute;top:0;left:17%;width:26px;height:150px;background:linear-gradient(to bottom,rgba(94,234,212,0.35) 0%,transparent 100%);transform:rotate(14deg);transform-origin:top center;border-radius:0 0 14px 14px;animation:rayPulse 3.2s ease-in-out infinite;"></div>
+            <div style="position:absolute;top:0;left:44%;width:16px;height:110px;background:linear-gradient(to bottom,rgba(94,234,212,0.22) 0%,transparent 100%);transform:rotate(-9deg);transform-origin:top center;border-radius:0 0 10px 10px;animation:rayPulse 5.1s ease-in-out infinite 1.7s;"></div>
+            <div style="position:absolute;top:0;left:70%;width:11px;height:85px;background:linear-gradient(to bottom,rgba(94,234,212,0.16) 0%,transparent 100%);transform:rotate(6deg);transform-origin:top center;border-radius:0 0 8px 8px;animation:rayPulse 6.8s ease-in-out infinite 3.5s;"></div>
+            <!-- Fish -->
+            <div style="position:absolute;top:40%;left:0;animation:swimLR 14s linear infinite;"><div style="animation:fishBob 2.2s ease-in-out infinite;"><svg width="56" height="32" viewBox="0 0 56 32" fill="none"><path d="M3 16L12 6V26Z" fill="#2DD4BF" opacity="0.75"></path><ellipse cx="35" cy="16" rx="24" ry="14" fill="#2DD4BF" opacity="0.88"></ellipse><path d="M20 4Q34 1 44 4L32 12Z" fill="#5EEAD4" opacity="0.5"></path><circle cx="48" cy="11" r="3.8" fill="#061520"></circle><circle cx="49" cy="10" r="1.2" fill="white" opacity="0.82"></circle></svg></div></div>
+            <div style="position:absolute;top:24%;left:0;animation:swimRL 10s linear infinite 2.5s;"><div style="transform:scaleX(-1)"><div style="animation:fishBob 1.7s ease-in-out infinite 0.5s;"><svg width="34" height="20" viewBox="0 0 34 20" fill="none"><path d="M2 10L8 3V17Z" fill="#5EEAD4" opacity="0.7"></path><ellipse cx="21" cy="10" rx="14" ry="9" fill="#5EEAD4" opacity="0.82"></ellipse><circle cx="30" cy="7" r="2.8" fill="#061520"></circle><circle cx="30.8" cy="6.2" r="0.9" fill="white" opacity="0.8"></circle></svg></div></div></div>
+            <div style="position:absolute;top:66%;left:0;animation:swimLR 18s linear infinite 5.5s;"><div style="animation:fishBob 2s ease-in-out infinite 1.4s;"><svg width="30" height="18" viewBox="0 0 30 18" fill="none"><path d="M2 9L7 3V15Z" fill="#FFC861" opacity="0.72"></path><ellipse cx="19" cy="9" rx="12" ry="8" fill="#FFC861" opacity="0.83"></ellipse><circle cx="27" cy="6.5" r="2.4" fill="#061520"></circle><circle cx="27.7" cy="5.8" r="0.8" fill="white" opacity="0.75"></circle></svg></div></div>
+            <!-- bubbles -->
+            <div style="position:absolute;bottom:70px;left:12%;width:6px;height:6px;border-radius:50%;background:rgba(94,234,212,0.5);border:1px solid rgba(94,234,212,0.3);animation:bubbleRise 3.5s ease-in-out infinite;"></div>
+            <div style="position:absolute;bottom:76px;left:42%;width:4px;height:4px;border-radius:50%;background:rgba(94,234,212,0.4);animation:bubbleRise 4.4s ease-in-out infinite 1.3s;"></div>
+            <div style="position:absolute;bottom:62px;left:65%;width:3px;height:3px;border-radius:50%;background:rgba(94,234,212,0.45);animation:bubbleRise 5.2s ease-in-out infinite 2.9s;"></div>
+            <div style="position:absolute;bottom:80px;left:84%;width:7px;height:7px;border-radius:50%;background:rgba(94,234,212,0.35);animation:bubbleRise 3.9s ease-in-out infinite 0.7s;"></div>
+            <!-- seagrass -->
+            <div style="position:absolute;bottom:0;left:44px;"><div style="width:9px;height:60px;background:linear-gradient(to top,#0D9488,#2DD4BF);border-radius:4px 4px 2px 2px;transform-origin:bottom center;animation:seagrass 2.4s ease-in-out infinite;"></div></div>
+            <div style="position:absolute;bottom:0;left:62px;"><div style="width:6px;height:40px;background:linear-gradient(to top,#0D9488,#1FBAAA);border-radius:4px 4px 2px 2px;transform-origin:bottom center;animation:seagrass 1.9s ease-in-out infinite 0.8s;"></div></div>
+            <div style="position:absolute;bottom:0;right:50px;"><div style="width:10px;height:64px;background:linear-gradient(to top,#0D9488,#2DD4BF);border-radius:4px 4px 2px 2px;transform-origin:bottom center;animation:seagrass 2.8s ease-in-out infinite 0.3s;"></div></div>
+            <div style="position:absolute;bottom:0;right:70px;"><div style="width:6px;height:42px;background:linear-gradient(to top,#0D9488,#1FBAAA);border-radius:4px 4px 2px 2px;transform-origin:bottom center;animation:seagrass 2.1s ease-in-out infinite 1.2s;"></div></div>
+            <div style="position:absolute;bottom:0;left:0;right:0;height:38px;background:linear-gradient(to top,rgba(4,13,20,0.98) 0%,rgba(4,13,20,0.5) 65%,transparent 100%);"><div style="position:absolute;bottom:9px;left:36px;width:30px;height:18px;background:#060F17;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;"></div><div style="position:absolute;bottom:7px;left:72px;width:20px;height:13px;background:#071520;border-radius:50%;"></div><div style="position:absolute;bottom:8px;right:52px;width:26px;height:16px;background:#060F17;border-radius:50%;"></div></div>
+          </div>
+        </div>
+
+        <!-- Right info -->
+        <div style="display:flex; flex-direction:column; gap:12px;">
+          <div style="background:#0E2A2E; border-radius:16px; padding:18px; border:1px solid rgba(45,212,191,0.1);">
+            <p style="font-size:11px; color:#5E7B78; font-weight:500; text-transform:uppercase; letter-spacing:0.08em; margin-bottom:12px;">Collection</p>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px;">
+              <div><p style="font-family:'Sora',sans-serif; font-size:26px; font-weight:800; color:#2DD4BF; letter-spacing:-0.03em; line-height:1;">3</p><p style="font-size:11px; color:#9DB8B5; margin-top:2px;">unlocked</p></div>
+              <div><p style="font-family:'Sora',sans-serif; font-size:26px; font-weight:800; color:#5E7B78; letter-spacing:-0.03em; line-height:1;">21</p><p style="font-size:11px; color:#9DB8B5; margin-top:2px;">to discover</p></div>
+            </div>
+            <div style="background:rgba(255,255,255,0.06); border-radius:9999px; height:4px; overflow:hidden; margin-bottom:6px;"><div style="height:100%; width:12.5%; background:linear-gradient(to right,#2DD4BF,#5EEAD4); border-radius:9999px;"></div></div>
+            <p style="font-size:11px; color:#5E7B78;">12.5% complete · <span style="color:#2DD4BF;">complete all 24 to unlock next World</span></p>
+          </div>
+          <div style="background:rgba(255,200,97,0.05); border:1px solid rgba(255,200,97,0.16); border-radius:14px; padding:14px;">
+            <div style="display:flex; gap:10px; align-items:center;">
+              <span style="font-size:20px; flex-shrink:0;">🐠</span>
+              <div style="flex:1;">
+                <p style="font-size:12px; font-weight:600; color:#FFC861; margin-bottom:4px;">Clownfish — 50 exercises</p>
+                <div style="background:rgba(255,255,255,0.06); border-radius:9999px; height:4px; overflow:hidden; margin-bottom:5px;"><div style="height:100%; width:94%; background:linear-gradient(to right,#FFC861,#FFD980); border-radius:9999px;"></div></div>
+                <p style="font-size:11px; color:#9DB8B5;">47 / 50 · <span style="color:#FFC861; font-weight:600;">3 to go</span></p>
+              </div>
+            </div>
+          </div>
+          <div style="background:#0E2A2E; border-radius:14px; padding:14px; border:1px solid rgba(255,255,255,0.05);">
+            <p style="font-size:11px; color:#5E7B78; font-weight:500; text-transform:uppercase; letter-spacing:0.08em; margin-bottom:9px;">Water clarity</p>
+            <div style="display:flex; gap:4px; margin-bottom:6px;">
+              <div style="flex:1; height:5px; border-radius:3px; background:#2DD4BF;"></div>
+              <div style="flex:1; height:5px; border-radius:3px; background:#2DD4BF;"></div>
+              <div style="flex:1; height:5px; border-radius:3px; background:#2DD4BF;"></div>
+              <div style="flex:1; height:5px; border-radius:3px; background:#2DD4BF;"></div>
+              <div style="flex:1; height:5px; border-radius:3px; background:rgba(45,212,191,0.22);"></div>
+            </div>
+            <p style="font-size:11px; color:#2DD4BF; font-weight:600;">Excellent — 5 sessions this week</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Species grid -->
+      <div>
+        <p style="font-size:13px; font-weight:600; color:#EAF6F4; margin-bottom:14px; letter-spacing:-0.01em;">All Species — Aquarium World</p>
+        <div style="display:grid; grid-template-columns:repeat(6,1fr); gap:12px;">
+
+          <!-- Unlocked 1 -->
+          <div style="background:#0E2A2E; border-radius:14px; padding:16px 12px; border:1px solid rgba(45,212,191,0.18); display:flex; flex-direction:column; align-items:center; gap:9px; cursor:pointer; position:relative;" style-hover="border-color:rgba(45,212,191,0.4);">
+            <div style="width:50px; height:34px; display:flex; align-items:center; justify-content:center;"><svg width="50" height="28" viewBox="0 0 50 28" fill="none"><path d="M2 14L10 6V22Z" fill="#2DD4BF" opacity="0.75"></path><ellipse cx="31" cy="14" rx="21" ry="12" fill="#2DD4BF" opacity="0.88"></ellipse><circle cx="42" cy="10" r="3.2" fill="#0A1F2B"></circle><circle cx="43" cy="9" r="1" fill="white" opacity="0.75"></circle></svg></div>
+            <div style="text-align:center;"><p style="font-size:11px; font-weight:600; color:#EAF6F4; margin-bottom:1px;">Teal Tang</p><p style="font-size:10px; color:#2DD4BF; font-weight:500;">10 exercises</p></div>
+            <div style="position:absolute; top:7px; right:7px; width:15px; height:15px; border-radius:50%; background:rgba(45,212,191,0.15); display:flex; align-items:center; justify-content:center;"><svg width="7" height="7" viewBox="0 0 7 7" fill="none"><path d="M1 3.5l2 2 3-3" stroke="#2DD4BF" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path></svg></div>
+          </div>
+
+          <!-- Unlocked 2 -->
+          <div style="background:#0E2A2E; border-radius:14px; padding:16px 12px; border:1px solid rgba(94,234,212,0.16); display:flex; flex-direction:column; align-items:center; gap:9px; cursor:pointer; position:relative;" style-hover="border-color:rgba(94,234,212,0.38);">
+            <div style="width:50px; height:34px; display:flex; align-items:center; justify-content:center;"><svg width="34" height="20" viewBox="0 0 34 20" fill="none"><path d="M2 10L7 4V16Z" fill="#5EEAD4" opacity="0.7"></path><ellipse cx="21" cy="10" rx="14" ry="9" fill="#5EEAD4" opacity="0.82"></ellipse><circle cx="30" cy="7.5" r="2.6" fill="#0A1F2B"></circle><circle cx="30.7" cy="6.8" r="0.85" fill="white" opacity="0.78"></circle></svg></div>
+            <div style="text-align:center;"><p style="font-size:11px; font-weight:600; color:#EAF6F4; margin-bottom:1px;">Pearl Wrasse</p><p style="font-size:10px; color:#5EEAD4; font-weight:500;">25 exercises</p></div>
+            <div style="position:absolute; top:7px; right:7px; width:15px; height:15px; border-radius:50%; background:rgba(94,234,212,0.13); display:flex; align-items:center; justify-content:center;"><svg width="7" height="7" viewBox="0 0 7 7" fill="none"><path d="M1 3.5l2 2 3-3" stroke="#5EEAD4" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path></svg></div>
+          </div>
+
+          <!-- Unlocked 3 -->
+          <div style="background:#0E2A2E; border-radius:14px; padding:16px 12px; border:1px solid rgba(255,200,97,0.18); display:flex; flex-direction:column; align-items:center; gap:9px; cursor:pointer; position:relative;" style-hover="border-color:rgba(255,200,97,0.4);">
+            <div style="width:50px; height:34px; display:flex; align-items:center; justify-content:center;"><svg width="28" height="17" viewBox="0 0 28 17" fill="none"><path d="M2 8.5L6 3V14Z" fill="#FFC861" opacity="0.72"></path><ellipse cx="17" cy="8.5" rx="11" ry="7" fill="#FFC861" opacity="0.83"></ellipse><circle cx="24" cy="6" r="2.2" fill="#0A1F2B"></circle><circle cx="24.6" cy="5.4" r="0.7" fill="white" opacity="0.75"></circle></svg></div>
+            <div style="text-align:center;"><p style="font-size:11px; font-weight:600; color:#EAF6F4; margin-bottom:1px;">Golden Goby</p><p style="font-size:10px; color:#FFC861; font-weight:500;">35 exercises</p></div>
+            <div style="position:absolute; top:7px; right:7px; width:15px; height:15px; border-radius:50%; background:rgba(255,200,97,0.14); display:flex; align-items:center; justify-content:center;"><svg width="7" height="7" viewBox="0 0 7 7" fill="none"><path d="M1 3.5l2 2 3-3" stroke="#FFC861" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path></svg></div>
+          </div>
+
+          <!-- Next unlock: Clownfish (almost!) -->
+          <div style="background:#091820; border-radius:14px; padding:16px 12px; border:1px solid rgba(255,200,97,0.24); display:flex; flex-direction:column; align-items:center; gap:9px; cursor:pointer; position:relative; overflow:hidden;" style-hover="border-color:rgba(255,200,97,0.4);">
+            <div style="width:50px; height:34px; display:flex; align-items:center; justify-content:center; opacity:0.3; position:relative; z-index:1;"><svg width="42" height="26" viewBox="0 0 42 26" fill="none"><path d="M2 13L8 5V21Z" fill="#FF8C42" opacity="0.8"></path><ellipse cx="25" cy="13" rx="17" ry="11" fill="#FF8C42" opacity="0.8"></ellipse><path d="M17 2Q25 0 34 3" stroke="white" stroke-width="2.2" fill="none"></path><path d="M17 24Q25 26 34 23" stroke="white" stroke-width="2.2" fill="none"></path><circle cx="35" cy="8.5" r="2.8" fill="#0A1F2B"></circle></svg></div>
+            <div style="text-align:center; position:relative; z-index:1;"><p style="font-size:11px; font-weight:600; color:#9DB8B5; margin-bottom:1px;">Clownfish</p><p style="font-size:10px; color:#FFC861; font-weight:600; animation:dotPulse 2s ease-in-out infinite;">3 to go</p></div>
+            <div style="position:absolute; top:7px; right:7px; width:15px; height:15px; border-radius:50%; background:rgba(255,200,97,0.1); display:flex; align-items:center; justify-content:center; z-index:2; animation:lockFloat 2.5s ease-in-out infinite;"><svg width="8" height="9" viewBox="0 0 8 9" fill="none"><rect x="1" y="4" width="6" height="4.5" rx="1" stroke="#FFC861" stroke-width="1.1" fill="none"></rect><path d="M2.5 4V2.5A1.5 1.5 0 0 1 5.5 2.5V4" stroke="#FFC861" stroke-width="1.1" fill="none" stroke-linecap="round"></path></svg></div>
+          </div>
+
+          <!-- Locked cards -->
+          <div style="background:#091820; border-radius:14px; padding:16px 12px; border:1px solid rgba(255,255,255,0.04); display:flex; flex-direction:column; align-items:center; gap:9px; cursor:default;">
+            <div style="width:50px; height:34px; background:rgba(255,255,255,0.04); border-radius:9px; display:flex; align-items:center; justify-content:center;"><svg width="12" height="14" viewBox="0 0 10 13" fill="none"><rect x="1" y="5.5" width="8" height="7" rx="1.5" stroke="#3D5A5A" stroke-width="1.1" fill="none"></rect><path d="M3 5.5V3.5A2 2 0 0 1 7 3.5V5.5" stroke="#3D5A5A" stroke-width="1.1" fill="none" stroke-linecap="round"></path></svg></div>
+            <div style="text-align:center;"><p style="font-size:11px; font-weight:500; color:#3D5A5A; margin-bottom:1px;">?????</p><p style="font-size:10px; color:#2A4040; font-weight:500;">75 exercises</p></div>
+          </div>
+
+          <div style="background:#091820; border-radius:14px; padding:16px 12px; border:1px solid rgba(255,255,255,0.04); display:flex; flex-direction:column; align-items:center; gap:9px; cursor:default;">
+            <div style="width:50px; height:34px; background:rgba(255,255,255,0.04); border-radius:9px; display:flex; align-items:center; justify-content:center;"><svg width="12" height="14" viewBox="0 0 10 13" fill="none"><rect x="1" y="5.5" width="8" height="7" rx="1.5" stroke="#3D5A5A" stroke-width="1.1" fill="none"></rect><path d="M3 5.5V3.5A2 2 0 0 1 7 3.5V5.5" stroke="#3D5A5A" stroke-width="1.1" fill="none" stroke-linecap="round"></path></svg></div>
+            <div style="text-align:center;"><p style="font-size:11px; font-weight:500; color:#3D5A5A; margin-bottom:1px;">?????</p><p style="font-size:10px; color:#2A4040; font-weight:500;">100 exercises</p></div>
+          </div>
+
+          <div style="background:#091820; border-radius:14px; padding:16px 12px; border:1px solid rgba(255,255,255,0.04); display:flex; flex-direction:column; align-items:center; gap:9px; cursor:default;">
+            <div style="width:50px; height:34px; background:rgba(255,255,255,0.04); border-radius:9px; display:flex; align-items:center; justify-content:center;"><svg width="12" height="14" viewBox="0 0 10 13" fill="none"><rect x="1" y="5.5" width="8" height="7" rx="1.5" stroke="#3D5A5A" stroke-width="1.1" fill="none"></rect><path d="M3 5.5V3.5A2 2 0 0 1 7 3.5V5.5" stroke="#3D5A5A" stroke-width="1.1" fill="none" stroke-linecap="round"></path></svg></div>
+            <div style="text-align:center;"><p style="font-size:11px; font-weight:500; color:#3D5A5A; margin-bottom:1px;">?????</p><p style="font-size:10px; color:#2A4040; font-weight:500;">150 exercises</p></div>
+          </div>
+
+          <div style="background:#091820; border-radius:14px; padding:16px 12px; border:1px solid rgba(255,255,255,0.04); display:flex; flex-direction:column; align-items:center; gap:9px; cursor:default;">
+            <div style="width:50px; height:34px; background:rgba(255,255,255,0.04); border-radius:9px; display:flex; align-items:center; justify-content:center;"><svg width="12" height="14" viewBox="0 0 10 13" fill="none"><rect x="1" y="5.5" width="8" height="7" rx="1.5" stroke="#3D5A5A" stroke-width="1.1" fill="none"></rect><path d="M3 5.5V3.5A2 2 0 0 1 7 3.5V5.5" stroke="#3D5A5A" stroke-width="1.1" fill="none" stroke-linecap="round"></path></svg></div>
+            <div style="text-align:center;"><p style="font-size:11px; font-weight:500; color:#3D5A5A; margin-bottom:1px;">?????</p><p style="font-size:10px; color:#2A4040; font-weight:500;">200 exercises</p></div>
+          </div>
+
+          <div style="background:#091820; border-radius:14px; padding:16px 12px; border:1px solid rgba(255,255,255,0.04); display:flex; flex-direction:column; align-items:center; gap:9px; cursor:default;">
+            <div style="width:50px; height:34px; background:rgba(255,255,255,0.04); border-radius:9px; display:flex; align-items:center; justify-content:center;"><svg width="12" height="14" viewBox="0 0 10 13" fill="none"><rect x="1" y="5.5" width="8" height="7" rx="1.5" stroke="#3D5A5A" stroke-width="1.1" fill="none"></rect><path d="M3 5.5V3.5A2 2 0 0 1 7 3.5V5.5" stroke="#3D5A5A" stroke-width="1.1" fill="none" stroke-linecap="round"></path></svg></div>
+            <div style="text-align:center;"><p style="font-size:11px; font-weight:500; color:#3D5A5A; margin-bottom:1px;">?????</p><p style="font-size:10px; color:#2A4040; font-weight:500;">250 exercises</p></div>
+          </div>
+
+          <div style="background:#091820; border-radius:14px; padding:16px 12px; border:1px solid rgba(255,255,255,0.04); display:flex; flex-direction:column; align-items:center; gap:9px; cursor:default;">
+            <div style="width:50px; height:34px; background:rgba(255,255,255,0.04); border-radius:9px; display:flex; align-items:center; justify-content:center;"><svg width="12" height="14" viewBox="0 0 10 13" fill="none"><rect x="1" y="5.5" width="8" height="7" rx="1.5" stroke="#3D5A5A" stroke-width="1.1" fill="none"></rect><path d="M3 5.5V3.5A2 2 0 0 1 7 3.5V5.5" stroke="#3D5A5A" stroke-width="1.1" fill="none" stroke-linecap="round"></path></svg></div>
+            <div style="text-align:center;"><p style="font-size:11px; font-weight:500; color:#3D5A5A; margin-bottom:1px;">?????</p><p style="font-size:10px; color:#2A4040; font-weight:500;">300 exercises</p></div>
+          </div>
+
+          <!-- Footer row -->
+          <div style="grid-column:span 6; background:#091820; border-radius:12px; padding:14px 18px; border:1px solid rgba(255,255,255,0.04); display:flex; align-items:center; justify-content:space-between;">
+            <p style="font-size:12px; color:#3D5A5A;">+15 more species · complete all 24 to unlock the next World 🌊</p>
+            <div style="display:flex; align-items:center; gap:6px; background:#0C2430; border:1px solid rgba(255,255,255,0.07); border-radius:9999px; padding:4px 12px;">
+              <span style="font-size:11px; color:#5E7B78;">Next world: </span>
+              <span style="font-size:11px; color:#3D5A5A; font-weight:600;">🔒 ???</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+function setTab(tab) {
+  ['all','unlocked','locked'].forEach(function(t) {
+    var btn = document.getElementById('tab-' + t);
+    if (t === tab) { btn.style.background = '#FF8A5B'; btn.style.color = '#0A1F2B'; btn.style.border = 'none'; }
+    else { btn.style.background = 'transparent'; btn.style.color = '#9DB8B5'; btn.style.border = '1px solid rgba(255,255,255,0.07)'; }
+  });
+}
+function setWorldTab(tab) {
+  var aq = document.getElementById('wtab-aquarium');
+  var nx = document.getElementById('wtab-next');
+  if (tab === 'aquarium') { aq.style.background = '#2DD4BF'; aq.style.color = '#0A1F2B'; nx.style.background = 'transparent'; nx.style.color = '#5E7B78'; }
+  else { nx.style.background = 'rgba(255,255,255,0.06)'; nx.style.color = '#9DB8B5'; aq.style.background = 'transparent'; aq.style.color = '#5E7B78'; }
+}
+</script>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;: {&quot;width&quot;: 1280, &quot;height&quot;: 920}}">
+class Component extends DCLogic {}
+</script>
+</body>
+</html>

@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@700;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #091820; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; min-height: 100vh; padding: 40px 24px; font-family: 'Inter', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+
+    @keyframes swimLR { from { transform: translateX(-70px); } to { transform: translateX(320px); } }
+    @keyframes swimRL { from { transform: translateX(320px); } to { transform: translateX(-70px); } }
+    @keyframes fishBob { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-5px)} }
+    @keyframes bubbleRise { 0%{opacity:0.8;transform:translateY(0) scale(1)} 100%{opacity:0;transform:translateY(-90px) scale(1.3)} }
+    @keyframes rayPulse { 0%,100%{opacity:0.05} 50%{opacity:0.2} }
+    @keyframes seagrass { 0%,100%{transform:rotate(-5deg)} 50%{transform:rotate(5deg)} }
+    @keyframes dotPulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.4;transform:scale(0.8)} }
+    @keyframes breathe { 0%,100%{opacity:0.85} 50%{opacity:1} }
+    @keyframes waterFill { from { height: 0%; } to { height: 100%; } }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes checkPop { 0%{transform:scale(0)} 70%{transform:scale(1.25)} 100%{transform:scale(1)} }
+    @keyframes countdownPop { 0%{opacity:0;transform:scale(0.6)} 20%{opacity:1;transform:scale(1.1)} 80%{opacity:1;transform:scale(1)} 100%{opacity:0;transform:scale(0.9)} }
+    @keyframes autoClose { 0%{opacity:1} 80%{opacity:1} 100%{opacity:0;transform:translateY(-8px)} }
+  </style>
+</helmet>
+
+<div style="color:#EAF6F4; max-width:520px; width:100%;">
+
+  <!-- Title -->
+  <div style="text-align:center; margin-bottom:28px;">
+    <div style="display:flex; align-items:center; justify-content:center; gap:10px; margin-bottom:6px;">
+      <img src="soleup-icon.png" width="26" height="26" alt="SoleUp" style="object-fit:contain; border-radius:6px;">
+      <span style="font-family:'Sora',sans-serif; font-size:17px; font-weight:700; color:#EAF6F4; letter-spacing:-0.02em;">Chrome Extension</span>
+    </div>
+    <p style="font-size:12px; color:#5E7B78;">Four states of the popup · click to navigate</p>
+  </div>
+
+  <!-- State switcher -->
+  <div style="display:flex; gap:6px; justify-content:center; margin-bottom:32px;" id="switcher">
+    <button onclick="setState('idle')"      id="btn-idle"      style="font-family:'Inter',sans-serif; font-size:11px; font-weight:600; padding:6px 14px; border-radius:9999px; border:none; cursor:pointer; background:#FF8A5B; color:#0A1F2B; letter-spacing:0.02em;">Idle</button>
+    <button onclick="setState('countdown')" id="btn-countdown" style="font-family:'Inter',sans-serif; font-size:11px; font-weight:600; padding:6px 14px; border-radius:9999px; border:1px solid rgba(255,138,91,0.2); cursor:pointer; background:rgba(255,138,91,0.08); color:#9DB8B5; letter-spacing:0.02em;">3·2·1</button>
+    <button onclick="setState('active')"    id="btn-active"    style="font-family:'Inter',sans-serif; font-size:11px; font-weight:600; padding:6px 14px; border-radius:9999px; border:1px solid rgba(255,138,91,0.2); cursor:pointer; background:rgba(255,138,91,0.08); color:#9DB8B5; letter-spacing:0.02em;">Exercise</button>
+    <button onclick="setState('done')"      id="btn-done"      style="font-family:'Inter',sans-serif; font-size:11px; font-weight:600; padding:6px 14px; border-radius:9999px; border:1px solid rgba(255,138,91,0.2); cursor:pointer; background:rgba(255,138,91,0.08); color:#9DB8B5; letter-spacing:0.02em;">Done ✓</button>
+  </div>
+
+  <!-- Popup card -->
+  <div style="display:flex; justify-content:center;">
+    <div id="popup" style="width:360px; background:#0C2430; border-radius:20px; overflow:hidden; border:1px solid rgba(255,255,255,0.07); box-shadow:0 32px 80px rgba(0,0,0,0.6), 0 0 50px rgba(255,138,91,0.06);">
+
+      <!-- Header -->
+      <div style="display:flex; align-items:center; justify-content:space-between; padding:14px 16px; border-bottom:1px solid rgba(255,255,255,0.05);">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <img src="soleup-icon.png" width="20" height="20" alt="SoleUp" style="object-fit:contain; border-radius:5px;">
+          <span style="font-family:'Sora',sans-serif; font-size:13px; font-weight:700; color:#EAF6F4; letter-spacing:-0.02em;">SoleUp</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:6px;">
+          <!-- exercise count badge instead of streak -->
+          <div id="exercise-badge" style="display:flex; align-items:center; gap:5px; background:rgba(255,138,91,0.1); border:1px solid rgba(255,138,91,0.22); border-radius:9999px; padding:3px 10px;">
+            <span style="font-size:10px; font-weight:600; color:#FF8A5B;">47 exercises</span>
+          </div>
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" style="cursor:pointer; opacity:0.35;"><circle cx="9" cy="5.5" r="1.5" fill="#EAF6F4"></circle><circle cx="9" cy="9" r="1.5" fill="#EAF6F4"></circle><circle cx="9" cy="12.5" r="1.5" fill="#EAF6F4"></circle></svg>
+        </div>
+      </div>
+
+      <!-- Aquarium tank -->
+      <div style="position:relative; height:148px; overflow:hidden; background:linear-gradient(to bottom,#091824 0%,#061520 100%);" id="tank">
+        <!-- water overlay — teal, changes intensity per state -->
+        <div id="water-overlay" style="position:absolute;inset:0; background:linear-gradient(to bottom,rgba(45,212,191,0.1) 0%,rgba(45,212,191,0.05) 50%,transparent 100%); animation:breathe 4s ease-in-out infinite; transition:background 0.8s;"></div>
+        <!-- murky teal-dark overlay (idle only) — fixed color #3A5A56 not brown -->
+        <div id="murky-overlay" style="position:absolute;inset:0; background:rgba(30,58,54,0.38); opacity:1; transition:opacity 1s; pointer-events:none;"></div>
+        <!-- water fill animation on active -->
+        <div id="water-fill" style="position:absolute;bottom:0;left:0;right:0;height:0%;background:linear-gradient(to top,rgba(45,212,191,0.18) 0%,transparent 100%);transition:height 1.5s ease;pointer-events:none;"></div>
+
+        <!-- Rays -->
+        <div style="position:absolute;top:0;left:22%;width:14px;height:90px;background:linear-gradient(to bottom,rgba(94,234,212,0.26) 0%,transparent 100%);transform:rotate(10deg);transform-origin:top center;border-radius:0 0 10px 10px;animation:rayPulse 3.2s ease-in-out infinite;"></div>
+        <div style="position:absolute;top:0;left:58%;width:9px;height:64px;background:linear-gradient(to bottom,rgba(94,234,212,0.16) 0%,transparent 100%);transform:rotate(-6deg);transform-origin:top center;border-radius:0 0 8px 8px;animation:rayPulse 4.8s ease-in-out infinite 1.6s;"></div>
+
+        <!-- Fish 1 teal -->
+        <div style="position:absolute;top:44%;left:0;animation:swimLR 11s linear infinite;">
+          <div style="animation:fishBob 2s ease-in-out infinite;">
+            <svg width="34" height="20" viewBox="0 0 34 20" fill="none"><path d="M2 10L8 4V16Z" fill="#2DD4BF" opacity="0.75"></path><ellipse cx="21" cy="10" rx="14" ry="9" fill="#2DD4BF" opacity="0.85"></ellipse><circle cx="29" cy="7" r="2.4" fill="#061520"></circle><circle cx="29.7" cy="6.3" r="0.8" fill="white" opacity="0.75"></circle></svg>
+          </div>
+        </div>
+        <!-- Fish 2 bright small -->
+        <div style="position:absolute;top:24%;left:0;animation:swimRL 8.5s linear infinite 2.4s;">
+          <div style="transform:scaleX(-1)"><div style="animation:fishBob 1.6s ease-in-out infinite 0.5s;">
+            <svg width="22" height="13" viewBox="0 0 22 13" fill="none"><path d="M2 6.5L6 2V11Z" fill="#5EEAD4" opacity="0.7"></path><ellipse cx="14" cy="6.5" rx="9" ry="5.5" fill="#5EEAD4" opacity="0.8"></ellipse><circle cx="20" cy="4.8" r="1.8" fill="#061520"></circle></svg>
+          </div></div>
+        </div>
+        <!-- Fish 3 golden -->
+        <div style="position:absolute;top:66%;left:0;animation:swimLR 15s linear infinite 5s;">
+          <div style="animation:fishBob 1.8s ease-in-out infinite 1.2s;">
+            <svg width="18" height="11" viewBox="0 0 18 11" fill="none"><path d="M1 5.5L4 2V9Z" fill="#FFC861" opacity="0.72"></path><ellipse cx="11" cy="5.5" rx="7" ry="4.5" fill="#FFC861" opacity="0.82"></ellipse><circle cx="16" cy="4" r="1.5" fill="#061520"></circle></svg>
+          </div>
+        </div>
+
+        <!-- Bubbles -->
+        <div style="position:absolute;bottom:40px;left:18%;width:4px;height:4px;border-radius:50%;background:rgba(94,234,212,0.5);border:1px solid rgba(94,234,212,0.3);animation:bubbleRise 3.5s ease-in-out infinite;"></div>
+        <div style="position:absolute;bottom:44px;left:55%;width:3px;height:3px;border-radius:50%;background:rgba(94,234,212,0.4);animation:bubbleRise 4.3s ease-in-out infinite 1.3s;"></div>
+        <div style="position:absolute;bottom:36px;left:76%;width:5px;height:5px;border-radius:50%;background:rgba(94,234,212,0.35);animation:bubbleRise 3.9s ease-in-out infinite 2.1s;"></div>
+
+        <!-- Seagrass -->
+        <div style="position:absolute;bottom:0;left:20px;"><div style="width:6px;height:32px;background:linear-gradient(to top,#0D9488,#2DD4BF);border-radius:4px 4px 2px 2px;transform-origin:bottom center;animation:seagrass 2.4s ease-in-out infinite;"></div></div>
+        <div style="position:absolute;bottom:0;left:34px;"><div style="width:4px;height:22px;background:linear-gradient(to top,#0D9488,#1FBAAA);border-radius:4px 4px 2px 2px;transform-origin:bottom center;animation:seagrass 1.9s ease-in-out infinite 0.8s;"></div></div>
+        <div style="position:absolute;bottom:0;right:22px;"><div style="width:7px;height:40px;background:linear-gradient(to top,#0D9488,#2DD4BF);border-radius:4px 4px 2px 2px;transform-origin:bottom center;animation:seagrass 2.8s ease-in-out infinite 0.4s;"></div></div>
+
+        <!-- Floor -->
+        <div style="position:absolute;bottom:0;left:0;right:0;height:22px;background:linear-gradient(to top,rgba(4,13,20,0.97) 0%,rgba(4,13,20,0.5) 60%,transparent 100%);"></div>
+      </div>
+
+      <!-- ─ STATE: IDLE ─ -->
+      <div id="content-idle" style="padding:18px 16px 16px; animation:slideUp 0.3s ease;">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;">
+          <div>
+            <p style="font-size:11px; color:#5E7B78; font-weight:500; margin-bottom:3px; letter-spacing:0.05em; text-transform:uppercase;">Next reminder</p>
+            <p style="font-family:'Sora',sans-serif; font-size:26px; font-weight:800; color:#EAF6F4; letter-spacing:-0.03em; line-height:1;">47<span style="font-size:14px; font-weight:600; color:#9DB8B5; margin-left:3px;">min</span></p>
+          </div>
+          <div style="display:flex; flex-direction:column; align-items:flex-end; gap:5px;">
+            <div style="display:flex; align-items:center; gap:5px; background:rgba(255,138,91,0.08); border:1px solid rgba(255,138,91,0.18); border-radius:9px; padding:5px 10px;">
+              <div style="width:5px; height:5px; border-radius:50%; background:#FF8A5B; animation:dotPulse 2s ease-in-out infinite;"></div>
+              <span style="font-size:11px; font-weight:600; color:#FF8A5B;">Active</span>
+            </div>
+            <p style="font-size:11px; color:#5E7B78;">3 sessions today</p>
+          </div>
+        </div>
+        <!-- session dots -->
+        <div style="display:flex; gap:5px; margin-bottom:16px;">
+          <div style="flex:1; height:3px; border-radius:4px; background:#FF8A5B;"></div>
+          <div style="flex:1; height:3px; border-radius:4px; background:#FF8A5B;"></div>
+          <div style="flex:1; height:3px; border-radius:4px; background:#FF8A5B;"></div>
+          <div style="flex:1; height:3px; border-radius:4px; background:rgba(255,138,91,0.14);"></div>
+          <div style="flex:1; height:3px; border-radius:4px; background:rgba(255,138,91,0.14);"></div>
+          <div style="flex:1; height:3px; border-radius:4px; background:rgba(255,138,91,0.14);"></div>
+          <div style="flex:1; height:3px; border-radius:4px; background:rgba(255,138,91,0.14);"></div>
+          <div style="flex:1; height:3px; border-radius:4px; background:rgba(255,138,91,0.14);"></div>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button onclick="setState('countdown')" style="flex:1; background:rgba(255,138,91,0.1); color:#FF8A5B; font-family:'Inter',sans-serif; font-size:12px; font-weight:600; padding:9px; border-radius:11px; border:1px solid rgba(255,138,91,0.22); cursor:pointer;" style-hover="background:rgba(255,138,91,0.18);">Do it now →</button>
+          <button style="background:transparent; color:#5E7B78; font-family:'Inter',sans-serif; font-size:12px; font-weight:500; padding:9px 12px; border-radius:11px; border:1px solid rgba(255,255,255,0.06); cursor:pointer;">Salta</button>
+        </div>
+      </div>
+
+      <!-- ─ STATE: COUNTDOWN ─ -->
+      <div id="content-countdown" style="padding:18px 16px 20px; display:none; animation:slideUp 0.3s ease;">
+        <div style="display:flex; flex-direction:column; align-items:center; padding:8px 0 16px; gap:6px;">
+          <p style="font-size:12px; color:#9DB8B5; font-weight:500; text-transform:uppercase; letter-spacing:0.08em;">Starting in</p>
+          <div id="countdown-number" style="font-family:'Sora',sans-serif; font-size:72px; font-weight:800; color:#FF8A5B; letter-spacing:-0.04em; line-height:1; animation:countdownPop 1s ease-in-out infinite;">3</div>
+          <p style="font-size:13px; color:#9DB8B5; text-align:center;">Sit comfortably, feet flat on the floor.</p>
+        </div>
+        <button onclick="setState('idle')" style="width:100%; background:transparent; color:#5E7B78; font-family:'Inter',sans-serif; font-size:12px; font-weight:600; padding:10px; border-radius:11px; border:1px solid rgba(255,255,255,0.06); cursor:pointer;">Salta</button>
+      </div>
+
+      <!-- ─ STATE: ACTIVE ─ -->
+      <div id="content-active" style="padding:18px 16px 16px; display:none; animation:slideUp 0.3s ease;">
+        <div style="display:flex; flex-direction:column; align-items:center; padding:2px 0 14px;">
+          <!-- Timer ring — teal (it's the World element) -->
+          <div style="position:relative; width:88px; height:88px; margin-bottom:12px;">
+            <svg width="88" height="88" style="transform:rotate(-90deg)">
+              <circle cx="44" cy="44" r="34" fill="none" stroke="rgba(45,212,191,0.12)" stroke-width="5"></circle>
+              <circle cx="44" cy="44" r="34" fill="none" stroke="#2DD4BF" stroke-width="5" stroke-linecap="round" stroke-dasharray="214" id="timer-ring" stroke-dashoffset="64" style="transition:stroke-dashoffset 1s linear;"></circle>
+            </svg>
+            <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;">
+              <span style="font-family:'Sora',sans-serif;font-size:24px;font-weight:800;color:#EAF6F4;letter-spacing:-0.03em;line-height:1;" id="timer-display">42</span>
+              <span style="font-size:9px;color:#5E7B78;font-weight:500;letter-spacing:0.06em;">SEC</span>
+            </div>
+          </div>
+          <!-- reps counter -->
+          <div style="display:flex; align-items:center; gap:10px; background:rgba(45,212,191,0.06); border:1px solid rgba(45,212,191,0.14); border-radius:10px; padding:6px 14px; margin-bottom:10px;">
+            <span style="font-size:12px; color:#9DB8B5;">Reps</span>
+            <span style="font-family:'Sora',sans-serif; font-size:18px; font-weight:700; color:#2DD4BF;" id="reps-display">12</span>
+            <span style="font-size:12px; color:#5E7B78;">/30</span>
+          </div>
+          <p style="font-size:13px; font-weight:700; color:#EAF6F4; margin-bottom:4px; letter-spacing:-0.01em;">Raise your heels</p>
+          <p style="font-size:12px; color:#9DB8B5; text-align:center; line-height:1.5; max-width:230px;">Seated, feet flat. Lift heels, hold 2s, lower slowly.</p>
+        </div>
+        <button onclick="setState('done')" style="width:100%; background:#FF8A5B; color:#0A1F2B; font-family:'Inter',sans-serif; font-size:13px; font-weight:700; padding:11px; border-radius:11px; border:none; cursor:pointer; letter-spacing:-0.01em;" style-hover="background:#FF6B3A;">Done ✓</button>
+      </div>
+
+      <!-- ─ STATE: DONE ─ -->
+      <div id="content-done" style="padding:18px 16px 16px; display:none; animation:autoClose 2.2s ease 1s both;">
+        <div style="display:flex; flex-direction:column; align-items:center; padding:6px 0 14px; text-align:center;">
+          <div style="width:52px; height:52px; border-radius:50%; background:rgba(255,138,91,0.1); border:2px solid #FF8A5B; display:flex; align-items:center; justify-content:center; margin-bottom:12px; animation:checkPop 0.5s ease;">
+            <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M4 11.5l5 5 9-9" stroke="#FF8A5B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+          </div>
+          <p style="font-size:16px; font-weight:700; color:#EAF6F4; margin-bottom:4px; letter-spacing:-0.01em;">Nice work!</p>
+          <p style="font-size:12px; color:#9DB8B5; line-height:1.55; max-width:210px;">Session 4 of 8 done. Your aquarium is crystal clear today.</p>
+        </div>
+        <!-- exercise unlock progress -->
+        <div style="background:rgba(255,200,97,0.06); border:1px solid rgba(255,200,97,0.18); border-radius:11px; padding:10px 13px; display:flex; align-items:center; gap:10px;">
+          <span style="font-size:18px;">🐠</span>
+          <div style="flex:1;">
+            <p style="font-size:11px; font-weight:600; color:#FFC861; margin-bottom:4px;">50 exercises → Clownfish</p>
+            <div style="background:rgba(255,255,255,0.06); border-radius:9999px; height:4px; overflow:hidden;">
+              <div style="height:100%; width:94%; background:linear-gradient(to right,#FFC861,#FFD980); border-radius:9999px;"></div>
+            </div>
+            <p style="font-size:10px; color:#9DB8B5; margin-top:3px;">47 / 50 exercises</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- State label -->
+  <div style="display:flex; justify-content:center; margin-top:18px;">
+    <div id="state-label" style="font-size:11px; color:#5E7B78; text-align:center; font-weight:500; letter-spacing:0.05em; text-transform:uppercase;">Idle — waiting for next reminder</div>
+  </div>
+
+</div>
+
+<script>
+var _timerInt = null;
+var _cdInt = null;
+
+function setState(state) {
+  ['idle','countdown','active','done'].forEach(function(s) {
+    var c = document.getElementById('content-' + s);
+    c.style.display = s === state ? 'block' : 'none';
+    var btn = document.getElementById('btn-' + s);
+    if (s === state) {
+      btn.style.background = '#FF8A5B';
+      btn.style.color = '#0A1F2B';
+      btn.style.border = 'none';
+    } else {
+      btn.style.background = 'rgba(255,138,91,0.08)';
+      btn.style.color = '#9DB8B5';
+      btn.style.border = '1px solid rgba(255,138,91,0.2)';
+    }
+  });
+
+  // murky only in idle
+  document.getElementById('murky-overlay').style.opacity = state === 'idle' ? '1' : '0';
+
+  // water overlay brightness
+  var wo = document.getElementById('water-overlay');
+  if (state === 'active') {
+    wo.style.background = 'linear-gradient(to bottom,rgba(45,212,191,0.28) 0%,rgba(45,212,191,0.14) 50%,transparent 100%)';
+    document.getElementById('water-fill').style.height = '60%';
+  } else if (state === 'done') {
+    wo.style.background = 'linear-gradient(to bottom,rgba(45,212,191,0.2) 0%,rgba(45,212,191,0.1) 50%,transparent 100%)';
+    document.getElementById('water-fill').style.height = '0%';
+  } else if (state === 'countdown') {
+    wo.style.background = 'linear-gradient(to bottom,rgba(45,212,191,0.15) 0%,rgba(45,212,191,0.07) 50%,transparent 100%)';
+    document.getElementById('water-fill').style.height = '0%';
+  } else {
+    wo.style.background = 'linear-gradient(to bottom,rgba(45,212,191,0.07) 0%,rgba(45,212,191,0.03) 50%,transparent 100%)';
+    document.getElementById('water-fill').style.height = '0%';
+  }
+
+  // label
+  var labels = { idle:'Idle — waiting for next reminder', countdown:'Countdown 3·2·1 — auto-starts', active:'Active — exercise in progress', done:'Done — auto-closes in 1.2s' };
+  document.getElementById('state-label').textContent = labels[state];
+
+  // countdown logic
+  if (_cdInt) clearInterval(_cdInt);
+  if (_timerInt) clearInterval(_timerInt);
+
+  if (state === 'countdown') {
+    var n = 3;
+    document.getElementById('countdown-number').textContent = n;
+    _cdInt = setInterval(function() {
+      n--;
+      if (n <= 0) { clearInterval(_cdInt); setState('active'); return; }
+      document.getElementById('countdown-number').textContent = n;
+    }, 1000);
+  }
+
+  if (state === 'active') {
+    var t = 60;
+    var reps = 0;
+    document.getElementById('timer-display').textContent = t;
+    document.getElementById('reps-display').textContent = reps;
+    _timerInt = setInterval(function() {
+      t--;
+      reps = Math.min(30, Math.round((60 - t) / 2));
+      if (t <= 0) { clearInterval(_timerInt); setState('done'); return; }
+      document.getElementById('timer-display').textContent = t;
+      document.getElementById('reps-display').textContent = reps;
+      var ring = document.getElementById('timer-ring');
+      if (ring) ring.setAttribute('stroke-dashoffset', Math.round(214 * (1 - t / 60)));
+    }, 1000);
+  }
+}
+</script>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;: {&quot;width&quot;: 560, &quot;height&quot;: 860}}">
+class Component extends DCLogic {}
+</script>
+</body>
+</html>

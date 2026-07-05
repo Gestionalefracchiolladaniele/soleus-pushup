@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SoleUp — New Worlds Preview (Hive · Anthill · Garden)</title>
+<style>
+  :root {
+    --bg-deep: #0A1F2B; --bg-base: #0C2430;
+    --text: #EAF6F4; --text-soft: #9DB8B5; --text-faint: #5E7B78;
+    --brand: #FF8A5B; --brand-bright: #FFA074; --sun: #FFC861;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: Inter, system-ui, sans-serif; color: var(--text);
+    background: var(--bg-deep);
+    background-image:
+      radial-gradient(1200px 600px at 80% -10%, rgba(255,138,91,.10), transparent 60%),
+      radial-gradient(900px 500px at 10% 110%, rgba(255,160,116,.07), transparent 60%);
+    padding: 40px 24px 80px;
+  }
+  h1 { font-family: 'Sora', Inter, sans-serif; font-size: 28px; margin: 0 0 4px; }
+  .lead { color: var(--text-soft); max-width: 760px; margin: 0 0 36px; line-height: 1.55; }
+  .lead b { color: var(--brand-bright); }
+  .worlds { display: flex; flex-direction: column; gap: 40px; max-width: 1080px; margin: 0 auto; }
+  .world { background: linear-gradient(180deg, var(--bg-base), var(--bg-deep));
+    border: 1px solid rgba(255,255,255,.06); border-radius: 24px; padding: 24px; }
+  .whead { display: flex; align-items: baseline; gap: 12px; margin-bottom: 4px; flex-wrap: wrap; }
+  .whead h2 { font-family: 'Sora', sans-serif; font-size: 22px; margin: 0; }
+  .whead .glyph { font-size: 26px; }
+  .whead .biome { color: var(--text-faint); font-size: 13px; }
+  .mech { color: var(--brand-bright); font-size: 13px; font-weight: 600; }
+  .wtag { color: var(--text-soft); font-size: 14px; margin: 2px 0 18px; }
+  .wgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 760px) { .wgrid { grid-template-columns: 1fr; } }
+
+  .scene { position: relative; height: 290px; border-radius: 18px; overflow: hidden;
+    border: 1px solid rgba(255,255,255,.07); }
+  .scene .actor { position: absolute; }
+  .controls { display: flex; align-items: center; gap: 12px; margin-top: 14px; }
+  .controls label { font-size: 12px; color: var(--text-faint); width: 150px; }
+  .controls input[type=range] { flex: 1; accent-color: var(--brand); }
+  .pct { font-family: 'Sora', sans-serif; color: var(--brand-bright); font-size: 13px; width: 42px; text-align: right; }
+
+  .collection { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; align-content: start; }
+  .cell { background: rgba(255,255,255,.035); border: 1px solid rgba(255,255,255,.06);
+    border-radius: 14px; padding: 10px 6px 8px; text-align: center; }
+  .cell svg { width: 100%; height: 56px; display: block; }
+  .cell .name { font-size: 11px; color: var(--text); margin-top: 6px; line-height: 1.2; }
+  .cell .kind { font-size: 9px; color: var(--text-faint); }
+  .note { color: var(--text-faint); font-size: 12px; margin: 26px auto 0; max-width: 1080px; line-height: 1.6; }
+  .note b { color: var(--text-soft); }
+
+  /* ── inhabitant motion ── travellers CROSS the scene (enter one side, exit the
+     other, reappear) like aquarium fish; rooted/inert things vibrate in place. */
+
+  /* TRAVEL: a wrapper that walks/flies across the full width and wraps around.
+     We move the .trav wrapper across X; the inner svg adds the personal motion. */
+  @keyframes cross-r { 0%{left:-14%} 100%{left:114%} }   /* moving rightwards  */
+  @keyframes cross-l { 0%{left:114%} 100%{left:-14%} }   /* moving leftwards   */
+  .trav { position:absolute; }
+  .trav.go-r { animation: cross-r linear infinite; }
+  .trav.go-l { animation: cross-l linear infinite; }
+  /* facing direction is handled inline per-species in actorHTML (so each silhouette
+     faces the way it travels, regardless of its default drawing orientation). */
+
+  /* WALK: ants — a small trotting gait of the whole body, in sync with the legs */
+  @keyframes mv-walk { 0%,100%{transform:translateY(0) rotate(-1deg)} 25%{transform:translateY(-1px) rotate(1deg)} 50%{transform:translateY(0) rotate(-1deg)} 75%{transform:translateY(-1px) rotate(1deg)} }
+  /* LEGS: the two leg groups swing in opposite phase (a stride) */
+  @keyframes legA { 0%,100%{transform:rotate(-7deg)} 50%{transform:rotate(7deg)} }
+  @keyframes legB { 0%,100%{transform:rotate(7deg)}  50%{transform:rotate(-7deg)} }
+  .leg-l { transform-origin: 30px 24px; animation: legA .34s ease-in-out infinite; }
+  .leg-r { transform-origin: 44px 24px; animation: legB .34s ease-in-out infinite; }
+  /* antennae twitch */
+  @keyframes ant-tw { 0%,100%{transform:rotate(-3deg)} 50%{transform:rotate(4deg)} }
+  .antenna { transform-origin: 16px 22px; animation: ant-tw 1.1s ease-in-out infinite; }
+  /* FLY: bees — bob up/down in flight + slight tilt */
+  @keyframes mv-fly  { 0%,100%{transform:translateY(0) rotate(-3deg)} 50%{transform:translateY(-10px) rotate(3deg)} }
+  /* WINGS: fast vibration */
+  @keyframes wing { 0%,100%{transform:scaleY(1)} 50%{transform:scaleY(.55)} }
+  .wing { animation: wing .12s linear infinite; }
+  /* CRAWL: larvae — inch by contracting along the ground */
+  @keyframes mv-crawl{ 0%,100%{transform:scaleX(1)} 50%{transform:scaleX(.82)} }
+  /* SWAY: flowers — compound bend (rotate + lean) for a livelier breeze */
+  @keyframes mv-sway { 0%{transform:rotate(-4deg) translateX(-1px)} 50%{transform:rotate(4deg) translateX(1px)} 100%{transform:rotate(-4deg) translateX(-1px)} }
+  /* SWAY-slow: trees/ferns — wider, slower, with a gentle secondary wobble */
+  @keyframes mv-swayS{ 0%{transform:rotate(-3deg)} 35%{transform:rotate(1.5deg)} 65%{transform:rotate(3deg)} 100%{transform:rotate(-3deg)} }
+  /* petals/leaves flutter inside a plant */
+  @keyframes petal { 0%,100%{transform:rotate(-6deg)} 50%{transform:rotate(6deg)} }
+  .petal { animation: petal 2.4s ease-in-out infinite; }
+  @keyframes leafwig { 0%,100%{transform:translateY(0) rotate(-2deg)} 50%{transform:translateY(-1px) rotate(2deg)} }
+  .leaf { animation: leafwig 2.8s ease-in-out infinite; }
+  /* PULSE: eggs — gentle breathing (in place) */
+  @keyframes mv-pulse{ 0%,100%{transform:scale(.94)} 50%{transform:scale(1.06)} }
+  /* GLOW: comb cells / pollen / brood — shimmer in place */
+  @keyframes mv-glow { 0%,100%{opacity:.72;filter:brightness(.9)} 50%{opacity:1;filter:brightness(1.18)} }
+
+  .body { display:block; width:100%; overflow:visible; }
+  /* animated SVG sub-parts use viewBox coordinates for their transform-origin */
+  .leg-l,.leg-r,.antenna,.wing,.petal,.leaf { transform-box: view-box; }
+  .mv-walk  { animation: mv-walk  0.34s ease-in-out infinite; transform-origin:bottom center; }
+  .mv-fly   { animation: mv-fly   2.2s ease-in-out infinite; transform-origin:center; }
+  .mv-crawl { animation: mv-crawl 1.4s ease-in-out infinite; transform-origin:left center; }
+  .mv-sway  { animation: mv-sway  3.2s ease-in-out infinite; transform-origin:bottom center; }
+  .mv-swayS { animation: mv-swayS 5s   ease-in-out infinite; transform-origin:bottom center; }
+  .mv-pulse { animation: mv-pulse 3s   ease-in-out infinite; transform-origin:center; }
+  .mv-glow  { animation: mv-glow  2.8s ease-in-out infinite; }
+  /* clouds drift slowly across the sky strip */
+  @keyframes cloudDrift { 0%{transform:translateX(-30px)} 100%{transform:translateX(60px)} }
+  /* honour reduced motion */
+  @media (prefers-reduced-motion: reduce) { *{animation:none !important} }
+</style>
+</head>
+<body>
+  <h1>SoleUp — Mondi reali · anteprima</h1>
+  <p class="lead">
+    Ogni mondo è una <b>nicchia reale</b>: si collezionano creature <b>e</b> elementi veri di quell'ambiente.
+    Soprattutto: <b>la meccanica del timer è diversa per ogni mondo</b> e ha senso per quella nicchia —
+    l'Alveare <b>si riempie di miele dall'alto</b>, il Formichiere <b>vira da terra scura/spenta a chiara e calda</b>
+    (gli abitanti emergono nitidi), il Giardino <b>passa da grigio/spento a colori saturi e vivi</b>.
+    Trascina lo slider (= il timer) e guarda.
+  </p>
+
+  <div class="worlds" id="worlds"></div>
+
+  <p class="note">
+    <b>Logica timer per mondo</b> — 🐝 <b>Alveare:</b> le celle esagonali si riempiono di miele dorato
+    riga dopo riga, <b>dall'alto verso il basso</b> (il miele cola per gravità). · 🐜 <b>Formichiere:</b> la terra
+    vira <b>da scura/spenta a chiara e calda</b> e gli abitanti emergono nitidi dall'ombra (viraggio globale, niente
+    banda direzionale come l'acquario). · 🌱 <b>Giardino:</b> i colori passano <b>da grigi/desaturati a saturi e vivi</b>
+    (trascurato → rigoglioso). In tutti: a riposo lo stato riflette la costanza (clarity); lo skip lo abbassa appena
+    (mai morte/rosso). I biomi sono <b>specie reali</b> (api: mellifera→bombo→muraiola…; formiche: nera→tagliafoglie→rossa…)
+    o <b>tipi di giardino</b> reali.
+  </p>
+
+<script>
+function grad(id, p) {
+  return `<defs><radialGradient id="${id}" cx="40%" cy="35%" r="70%">
+    <stop offset="0%" stop-color="${p.fin}"/><stop offset="100%" stop-color="${p.body}"/>
+  </radialGradient></defs>`;
+}
+const EYE = '#0A1F2B';
+
+const SPECIES = {
+  // ── HIVE (honeybee) — creatures + real comb elements ──
+  'queen-bee': (p,id)=>`${grad(id,p)}
+    <ellipse class="wing" cx="19" cy="17" rx="11" ry="5.5" fill="#FFFFFF" opacity=".5" transform="rotate(-20 19 17)" style="transform-origin:28px 20px"/>
+    <ellipse class="wing" cx="37" cy="17" rx="11" ry="5.5" fill="#FFFFFF" opacity=".5" transform="rotate(20 37 17)" style="transform-origin:28px 20px"/>
+    <ellipse cx="28" cy="26" rx="19" ry="9" fill="url(#${id})"/>
+    <path d="M21 19v14M28 18v16M35 19v14M42 20v12" stroke="${p.accent}" stroke-width="2.4"/>
+    <circle cx="49" cy="24" r="5" fill="${p.body}"/>
+    <path d="M45 13l2 5 3-4 1 5 3-4 1 6h-12z" fill="${p.fin}"/>
+    <path d="M51 21l3-5M49 19l1-5" stroke="${p.accent}" stroke-width="1.4" stroke-linecap="round"/>
+    <circle cx="49" cy="24" r="1.4" fill="${EYE}"/>`,
+  'worker-bee': (p,id)=>`${grad(id,p)}
+    <ellipse class="wing" cx="22" cy="18" rx="10" ry="5.5" fill="#FFFFFF" opacity=".5" transform="rotate(-22 22 18)" style="transform-origin:30px 20px"/>
+    <ellipse class="wing" cx="40" cy="18" rx="10" ry="5.5" fill="#FFFFFF" opacity=".5" transform="rotate(22 40 18)" style="transform-origin:30px 20px"/>
+    <ellipse cx="30" cy="26" rx="13" ry="9" fill="url(#${id})"/>
+    <path d="M24 19v14M30 18v16M36 19v14" stroke="${p.accent}" stroke-width="2.6"/>
+    <circle cx="44" cy="24" r="5" fill="${p.body}"/>
+    <path d="M46 20l3-5M44 19l1-6" stroke="${p.accent}" stroke-width="1.5" stroke-linecap="round"/>
+    <circle cx="45" cy="23" r="1.4" fill="${EYE}"/>`,
+  'drone-bee': (p,id)=>`${grad(id,p)}
+    <ellipse class="wing" cx="22" cy="17" rx="12" ry="6" fill="#FFFFFF" opacity=".45" transform="rotate(-20 22 17)" style="transform-origin:30px 20px"/>
+    <ellipse class="wing" cx="40" cy="17" rx="12" ry="6" fill="#FFFFFF" opacity=".45" transform="rotate(20 40 17)" style="transform-origin:30px 20px"/>
+    <ellipse cx="30" cy="26" rx="15" ry="11" fill="url(#${id})"/>
+    <path d="M24 17v18M31 16v20M38 17v18" stroke="${p.accent}" stroke-width="3"/>
+    <ellipse cx="46" cy="24" rx="6" ry="5.5" fill="${p.body}"/>
+    <circle cx="44" cy="22" r="2" fill="${EYE}"/><circle cx="49" cy="22" r="2" fill="${EYE}"/>`,
+  'honey-cell': (p,id)=>`${grad(id,p)}
+    <path d="M32 6l16 9v18l-16 9-16-9V15z" fill="${p.accent}" opacity=".5"/>
+    <path d="M32 12l11 6v12l-11 6-11-6V18z" fill="url(#${id})"/>
+    <ellipse cx="32" cy="20" rx="8" ry="4.5" fill="${p.fin}"/>
+    <path d="M24 26q8 5 16 0" stroke="${p.accent}" stroke-width="2" fill="none" stroke-linecap="round" opacity=".6"/>
+    <path d="M30 34q2 6 2 8 0-2 2-8" fill="${p.fin}" opacity=".8"/>`,
+  'brood-cell': (p,id)=>`${grad(id,p)}
+    <path d="M32 6l15 8v17l-15 8-15-8V14z" fill="${p.accent}" opacity=".45"/>
+    <path d="M14 28q2-7 9-7t9 4 9 4 9-2q1 7-7 10-6 2-11-1-5 3-11 1-7-3-7-9z" fill="url(#${id})"/>
+    <circle cx="22" cy="25" r="2" fill="${p.fin}"/><circle cx="32" cy="23" r="2" fill="${p.fin}"/><circle cx="42" cy="24" r="2" fill="${p.fin}"/>
+    <circle cx="19" cy="27" r="1.1" fill="${EYE}"/>`,
+  'pollen': (p,id)=>`${grad(id,p)}
+    <circle cx="24" cy="28" r="9" fill="url(#${id})"/>
+    <circle cx="38" cy="22" r="8" fill="url(#${id})"/>
+    <circle cx="40" cy="34" r="6.5" fill="${p.fin}"/>
+    <circle cx="20" cy="22" r="2" fill="${p.fin}" opacity=".8"/><circle cx="30" cy="34" r="2" fill="${p.fin}" opacity=".8"/>
+    <circle cx="44" cy="18" r="1.6" fill="${p.fin}" opacity=".8"/>`,
+
+  // ── ANTHILL (black garden ant) — creatures + nest elements ──
+  // QUEEN ANT — redrawn from scratch, unique & regal: big segmented gaster, defined
+  // thorax + petiole, crowned head, elegant translucent wings, symmetric legs.
+  // Drawn facing LEFT (head left), consistent with the other ants.
+  'queen-ant': (p,id)=>`${grad(id,p)}
+    <!-- translucent wings, swept back over the gaster -->
+    <path class="wing" d="M30 18q14-9 26-6-9 8-24 9z" fill="${p.fin}" opacity=".35" style="transform-origin:32px 18px"/>
+    <path class="wing" d="M30 20q12-5 22-2-8 6-20 7z" fill="${p.fin}" opacity=".28" style="transform-origin:32px 20px"/>
+    <!-- legs: three each side, symmetric, anchored at the thorax (~26) -->
+    <path class="leg-l" d="M26 24q-7-7-13-10M26 26q-8-2-15 0M26 28q-7 7-13 11" stroke="${p.accent}" stroke-width="1.7" fill="none" stroke-linecap="round" style="transform-origin:26px 26px"/>
+    <path class="leg-r" d="M27 28q-3 8-9 11M30 29q1 9-2 13M34 29q4 8 3 13" stroke="${p.accent}" stroke-width="1.7" fill="none" stroke-linecap="round" opacity=".85" style="transform-origin:30px 28px"/>
+    <!-- large segmented gaster (abdomen) on the right -->
+    <ellipse cx="46" cy="27" rx="16" ry="10" fill="url(#${id})"/>
+    <path d="M40 21q0 12 0 12M46 19q0 16 0 16M52 21q0 12 0 12" stroke="${p.accent}" stroke-width="1.2" opacity=".35"/>
+    <!-- petiole (waist) + thorax -->
+    <ellipse cx="31" cy="26" rx="3" ry="3.5" fill="${p.accent}"/>
+    <ellipse cx="25" cy="25" rx="6" ry="6" fill="${p.body}"/>
+    <!-- head -->
+    <circle cx="14" cy="24" r="6.5" fill="url(#${id})"/>
+    <!-- crown: three little points marking the queen -->
+    <path d="M9 18l1.5-6 2.5 5 2.5-5 1.5 6z" fill="${p.fin}"/>
+    <!-- antennae + eye -->
+    <path class="antenna" d="M9 21l-5-6M12 19l-3-7" stroke="${p.accent}" stroke-width="1.5" fill="none" stroke-linecap="round" style="transform-origin:12px 21px"/>
+    <circle cx="12" cy="23" r="1.7" fill="${EYE}"/>`,
+  'worker-ant': (p,id)=>`${grad(id,p)}
+    <path class="leg-l" d="M30 22q-6-8-12-10M30 24q-7-2-13 0M30 26q-6 8-12 10" stroke="${p.accent}" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+    <path class="leg-r" d="M44 22q6-8 12-9M44 26q6 8 12 9M44 24q7-1 13 0" stroke="${p.accent}" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+    <ellipse cx="44" cy="24" rx="9" ry="6" fill="url(#${id})"/>
+    <circle cx="30" cy="24" r="5" fill="${p.body}"/>
+    <circle cx="18" cy="24" r="6" fill="url(#${id})"/>
+    <path class="antenna" d="M14 20l-5-7M18 18l-2-9" stroke="${p.accent}" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+    <circle cx="15" cy="22" r="1.5" fill="${EYE}"/>`,
+  'soldier-ant': (p,id)=>`${grad(id,p)}
+    <path class="leg-l" d="M30 22q-7-7-13-9M30 26q-7 7-13 9" stroke="${p.accent}" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+    <path class="leg-r" d="M44 22q7-7 13-8M44 28q7 7 13 8" stroke="${p.accent}" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+    <ellipse cx="44" cy="25" rx="11" ry="7" fill="url(#${id})"/>
+    <circle cx="29" cy="24" r="5" fill="${p.body}"/>
+    <ellipse cx="16" cy="24" rx="8" ry="7" fill="url(#${id})"/>
+    <path d="M9 20l-7-4 7-1zM9 28l-7 4 7 1z" fill="${p.accent}"/>
+    <circle cx="13" cy="22" r="1.6" fill="${EYE}"/>`,
+  'ant-egg': (p,id)=>`${grad(id,p)}
+    <ellipse cx="22" cy="28" rx="7" ry="9" fill="url(#${id})"/>
+    <ellipse cx="36" cy="24" rx="6.5" ry="8.5" fill="url(#${id})"/>
+    <ellipse cx="46" cy="30" rx="6" ry="7.5" fill="${p.fin}"/>
+    <ellipse cx="19" cy="24" rx="2.5" ry="3" fill="#FFFFFF" opacity=".4"/>`,
+  'larva-ant': (p,id)=>`${grad(id,p)}
+    <path d="M12 26q3-9 11-8 4 .5 6 4t8 2 9 2q2 8-6 11-7 2-12-2-5 3-11 0-7-3-5-11z" fill="url(#${id})"/>
+    <path d="M20 22v8M28 21v9M36 22v8M44 24v6" stroke="${p.accent}" stroke-width="1.2" opacity=".5"/>
+    <circle cx="16" cy="25" r="1.3" fill="${EYE}"/>`,
+  'aphid': (p,id)=>`${grad(id,p)}
+    <ellipse cx="32" cy="27" rx="13" ry="11" fill="url(#${id})"/>
+    <circle cx="44" cy="22" r="4.5" fill="${p.body}"/>
+    <path d="M44 31q3 4 7 4M44 33q4 2 8 1" stroke="${p.accent}" stroke-width="1.4" fill="none" stroke-linecap="round" opacity=".7"/>
+    <path d="M20 22l-6-4M20 27l-7 0M20 32l-6 4" stroke="${p.body}" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M46 19l2-5M44 18l-1-5" stroke="${p.accent}" stroke-width="1.3" stroke-linecap="round"/>
+    <circle cx="45" cy="21" r="1.3" fill="${EYE}"/>`,
+
+  // ── GARDEN (plants/flowers/trees only) ──
+  'daisy': (p,id)=>`${grad(id,p)}
+    <path d="M32 26v20" stroke="#3F7A3F" stroke-width="2.5" stroke-linecap="round"/>
+    <path class="leaf" d="M32 36q-8-2-10-8 8 0 10 6z" fill="#3F7A3F" style="transform-origin:32px 34px"/>
+    <g class="petal" style="transform-origin:32px 20px">
+    ${Array.from({length:11},(_,i)=>{const a=i/11*Math.PI*2;const x=32+Math.cos(a)*12,y=20+Math.sin(a)*12;return `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="5" ry="3" fill="url(#${id})" transform="rotate(${(a*180/Math.PI+90).toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})"/>`}).join('')}
+    </g>
+    <circle cx="32" cy="20" r="6" fill="${p.accent}"/>`,
+  'rose': (p,id)=>`${grad(id,p)}
+    <path d="M32 10c8 0 13 6 13 13s-6 13-13 13-13-5-13-13 5-13 13-13z" fill="url(#${id})"/>
+    <path d="M32 14a9 9 0 019 9 6 6 0 01-9 5 6 6 0 01-9-5 9 9 0 019-9z" fill="${p.fin}" opacity=".85"/>
+    <circle cx="32" cy="22" r="4" fill="${p.accent}"/>
+    <path d="M32 36v10" stroke="#3F7A3F" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M32 42q6-1 8-5-6-1-8 3z" fill="#3F7A3F"/>`,
+  'tulip': (p,id)=>`${grad(id,p)}
+    <path d="M22 20q0-12 10-12t10 12q0 4-4 4-2-5-6-5t-6 5q-4 0-4-4z" fill="url(#${id})"/>
+    <path d="M28 12q4 8 4 12M36 12q-4 8-4 12" stroke="${p.accent}" stroke-width="1.4" fill="none" opacity=".5"/>
+    <path d="M32 22v24" stroke="#3F7A3F" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M32 34q9-1 12-7-7-2-12 4z" fill="#3F7A3F"/>`,
+  'sunflower': (p,id)=>`${grad(id,p)}
+    <path d="M32 27v19" stroke="#3F7A3F" stroke-width="3" stroke-linecap="round"/>
+    <path class="leaf" d="M32 38q7-1 9-6-6-1-9 3z" fill="#3F7A3F" style="transform-origin:32px 36px"/>
+    <g class="petal" style="transform-origin:32px 19px">
+    ${Array.from({length:14},(_,i)=>{const a=i/14*Math.PI*2;const x=32+Math.cos(a)*13,y=19+Math.sin(a)*13;return `<path d="M${x.toFixed(1)} ${y.toFixed(1)}l${(Math.cos(a)*6).toFixed(1)} ${(Math.sin(a)*6).toFixed(1)}" stroke="url(#${id})" stroke-width="5" stroke-linecap="round"/>`}).join('')}
+    </g>
+    <circle cx="32" cy="19" r="8" fill="#6B4A1E"/>
+    <circle cx="32" cy="19" r="8" fill="${p.accent}" opacity=".4"/>`,
+  'fern': (p,id)=>`${grad(id,p)}
+    <g class="leaf" style="transform-origin:32px 46px">
+    <path d="M32 46q0-22 0-34" stroke="url(#${id})" stroke-width="3" fill="none" stroke-linecap="round"/>
+    ${Array.from({length:7},(_,i)=>{const y=14+i*4.5;const l=11-i*1.1;return `<path d="M32 ${y}q-${l} -2 -${l+2} -5M32 ${y}q${l} -2 ${l+2} -5" stroke="url(#${id})" stroke-width="2.4" fill="none" stroke-linecap="round"/>`}).join('')}
+    </g>`,
+  'sapling': (p,id)=>`${grad(id,p)}
+    <path d="M32 46V22" stroke="#6B4A2A" stroke-width="4" stroke-linecap="round"/>
+    <g class="leaf" style="transform-origin:32px 22px">
+      <circle cx="22" cy="22" r="8" fill="url(#${id})"/>
+      <circle cx="42" cy="22" r="8" fill="url(#${id})"/>
+      <circle cx="32" cy="16" r="13" fill="url(#${id})"/>
+      <circle cx="32" cy="16" r="13" fill="${p.fin}" opacity=".25"/>
+    </g>`,
+  'lavender': (p,id)=>`${grad(id,p)}
+    <path d="M26 46q4-16 4-22M38 46q-4-16-4-22M32 46V20" stroke="#4E7A4E" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    ${[[26,22],[38,22],[32,16]].map(([x,y],k)=>Array.from({length:5},(_,i)=>`<circle cx="${x}" cy="${y-i*4}" r="${3-i*0.3}" fill="url(#${id})"/>`).join('')).join('')}`,
+};
+
+// palettes confined to each world (like teal is to aquarium; UI stays brand orange)
+const PAL = {
+  hive: {
+    a:{body:'#D97706',fin:'#FBBF24',accent:'#92400E'}, b:{body:'#F59E0B',fin:'#FCD34D',accent:'#B45309'},
+    c:{body:'#EAB308',fin:'#FDE68A',accent:'#A16207'}, d:{body:'#C2410C',fin:'#FB923C',accent:'#7C2D12'},
+  },
+  anthill: {
+    a:{body:'#78350F',fin:'#C2843C',accent:'#451A03'}, b:{body:'#92400E',fin:'#D4A24A',accent:'#5C2E0A'},
+    c:{body:'#B45309',fin:'#F59E0B',accent:'#713F12'}, d:{body:'#A16207',fin:'#FACC15',accent:'#854D0E'},
+  },
+  garden: {
+    a:{body:'#16A34A',fin:'#4ADE80',accent:'#15803D'}, b:{body:'#EC4899',fin:'#F9A8D4',accent:'#BE185D'},
+    c:{body:'#EAB308',fin:'#FDE047',accent:'#A16207'}, d:{body:'#A855F7',fin:'#D8B4FE',accent:'#7E22CE'},
+  },
+};
+
+// motion by nature. TRAVELLERS cross the scene (enter/exit/reappear like fish);
+// ROOTED/INERT things vibrate in place (plants sway, eggs pulse, cells glow).
+const MOTION = {
+  'queen-bee':'mv-fly','worker-bee':'mv-fly','drone-bee':'mv-fly',          // fly + travel
+  'queen-ant':'mv-walk','worker-ant':'mv-walk','soldier-ant':'mv-walk','aphid':'mv-walk', // walk + travel
+  'larva-ant':'mv-crawl',                                                    // crawl + travel (slow)
+  'honey-cell':'mv-glow','brood-cell':'mv-glow','pollen':'mv-glow',          // rooted
+  'ant-egg':'mv-pulse',                                                      // rooted
+  'daisy':'mv-sway','rose':'mv-sway','tulip':'mv-sway','sunflower':'mv-sway','lavender':'mv-sway', // rooted
+  'fern':'mv-swayS','sapling':'mv-swayS',                                    // rooted
+};
+const TRAVELS = new Set(['queen-bee','worker-bee','drone-bee','queen-ant','worker-ant','soldier-ant','aphid','larva-ant']);
+// default drawing orientation: which way the silhouette is drawn facing.
+// ANTS + larva: head drawn on the LEFT → face left.
+// BEES + aphid: head drawn on the RIGHT → face right (NOT in this set).
+const FACES_LEFT = new Set(['queen-ant','worker-ant','soldier-ant','larva-ant']);
+function motionOf(species){ return MOTION[species] || 'mv-sway'; }
+function travels(species){ return TRAVELS.has(species); }
+function facesLeft(species){ return FACES_LEFT.has(species); }
+
+// raw inner svg with its personal motion class on the body
+function bodySvg(species, p) {
+  return `<svg class="body ${motionOf(species)}" viewBox="0 0 64 48" preserveAspectRatio="xMidYMid meet">${SPECIES[species](p,'g-'+species+'-'+p.body.slice(1))}</svg>`;
+}
+// collection-cell version (no travel, just personal motion)
+function svg(species, p) {
+  return `<svg class="body ${motionOf(species)}" viewBox="0 0 64 48" preserveAspectRatio="xMidYMid meet">${SPECIES[species](p,'g-'+species+'-'+p.body.slice(1))}</svg>`;
+}
+
+/**
+ * Place an inhabitant in a scene. Travellers get a .trav wrapper that crosses the
+ * full width (and faces its direction); rooted ones get a fixed-position wrapper.
+ * top = vertical % (for travellers, the lane they walk/fly along).
+ */
+function actorHTML(species, p, opts) {
+  const { top, leftPct, width, dur, dir = 'go-r', delay = 0 } = opts;
+  const inner = bodySvg(species, p);
+  if (travels(species)) {
+    // Make EVERY traveller face the way it moves, regardless of how it's drawn.
+    //  - travelDir: where it goes ('right' or 'left')
+    //  - drawnDir : where the silhouette is drawn facing
+    // If they differ, mirror it. Explicit = no accidental backwards walking.
+    const travelDir = dir === 'go-l' ? 'left' : 'right';
+    const drawnDir  = facesLeft(species) ? 'left' : 'right';
+    const facing = (travelDir !== drawnDir) ? 'style="transform:scaleX(-1)"' : '';
+    return `<div class="trav ${dir}" style="top:${top}%;width:${width}px;animation-duration:${dur}s;animation-delay:${(-delay).toFixed(1)}s;transform:translateY(-50%)"><div class="facing" ${facing}>${inner}</div></div>`;
+  }
+  return `<div class="actor" style="left:${leftPct}%;top:${top}%;width:${width}px;transform:translate(-50%,-50%)"><div style="animation-delay:${delay}s">${inner}</div></div>`;
+}
+
+const WORLDS = [
+  {
+    key:'hive', glyph:'🐝', name:'Alveare', biome:'Bioma 1 · Honeybee (ape mellifera)',
+    mech:'⏱ Il timer riempie le celle di miele dall\'alto verso il basso',
+    tag:'Biomi = specie reali di api: mellifera → bombo → muraiola → senza-pungiglione → arnia reale.',
+    chars:[
+      {s:'queen-bee',  n:'Ape regina', k:'creatura', t:'c'},
+      {s:'worker-bee', n:'Operaia',    k:'creatura', t:'a'},
+      {s:'drone-bee',  n:'Fuco',       k:'creatura', t:'b'},
+      {s:'honey-cell', n:'Cella di miele', k:'elemento', t:'c'},
+      {s:'brood-cell', n:'Covata',     k:'elemento', t:'a'},
+      {s:'pollen',     n:'Polline',    k:'elemento', t:'b'},
+    ],
+    render:'hive',
+  },
+  {
+    key:'anthill', glyph:'🐜', name:'Formichiere', biome:'Bioma 1 · Black Garden Ant (formica nera)',
+    mech:'⏱ La terra vira da scura/spenta a chiara e calda — gli abitanti emergono nitidi',
+    tag:'Biomi = specie reali di formiche: nera → tagliafoglie → rossa → del legno → legionaria.',
+    chars:[
+      {s:'queen-ant',  n:'Regina',    k:'creatura', t:'c'},
+      {s:'worker-ant', n:'Operaia',   k:'creatura', t:'a'},
+      {s:'soldier-ant',n:'Soldato',   k:'creatura', t:'b'},
+      {s:'ant-egg',    n:'Uova',      k:'elemento', t:'d'},
+      {s:'larva-ant',  n:'Larva',     k:'elemento', t:'a'},
+      {s:'aphid',      n:'Afide allevato', k:'creatura', t:'b'},
+    ],
+    render:'anthill',
+  },
+  {
+    key:'garden', glyph:'🌱', name:'Giardino', biome:'Bioma 1 · Wild Meadow (prato)',
+    mech:'⏱ I colori passano da grigi/spenti a saturi e vivi (trascurato → rigoglioso)',
+    tag:'Solo piante, fiori e alberi. Biomi = tipi di giardino: prato → roseto → cottage → zen → serra.',
+    chars:[
+      {s:'daisy',     n:'Margherita',k:'fiore',  t:'c'},
+      {s:'rose',      n:'Rosa',      k:'fiore',  t:'b'},
+      {s:'tulip',     n:'Tulipano',  t:'d', k:'fiore'},
+      {s:'sunflower', n:'Girasole',  k:'fiore',  t:'c'},
+      {s:'fern',      n:'Felce',     k:'pianta', t:'a'},
+      {s:'sapling',   n:'Alberello', k:'albero', t:'a'},
+    ],
+    render:'garden',
+  },
+];
+
+// ── scene renderers: each world its OWN timer metaphor ──
+function buildScene(w, idx) {
+  const P = PAL[w.key];
+  if (w.render === 'hive') {
+    // honeycomb that fills with honey from the TOP down as progress rises
+    let cells = '';
+    const cols=7, rows=4, cw=58, ch=50;
+    for (let r=0;r<rows;r++) for (let c=0;c<cols;c++){
+      const x = c*cw + (r%2?cw/2:0) + 20;
+      const y = r*ch*0.78 + 36;
+      const cellRow = r; // TOP rows (r=0) fill first
+      cells += `<svg class="hx" data-row="${cellRow}" style="position:absolute;left:${x}px;top:${y}px;width:54px;height:54px" viewBox="0 0 60 60">
+        <path d="M30 2l26 14v28L30 58 4 44V16z" fill="#3A2A0E" stroke="#5C3D12" stroke-width="2"/>
+        <path class="fillp" d="M30 2l26 14v28L30 58 4 44V16z" fill="#FBBF24" opacity="0"/>
+      </svg>`;
+    }
+    return `<div style="position:absolute;inset:0;background:linear-gradient(180deg,#5A3A10,#3A2608)"></div>${cells}
+      ${actorHTML('worker-bee', P.a, {top:34,width:60,dur:9, dir:'go-r', delay:0})}
+      ${actorHTML('queen-bee',  P.c, {top:20,width:56,dur:13,dir:'go-l', delay:4})}
+      ${actorHTML('drone-bee',  P.b, {top:50,width:54,dur:11,dir:'go-r', delay:7})}`;
+  }
+  if (w.render === 'anthill') {
+    // GLOBAL tint: scene goes from dark/dull → light/warm; inhabitants stay placed,
+    // become crisp as the soil brightens (no directional band like the aquarium).
+    const decor = `<svg style="position:absolute;inset:0;width:100%;height:100%" opacity=".5">
+      <path d="M20 250 Q140 200 260 220 T520 180 T700 210" stroke="#3A2A12" stroke-width="10" fill="none" stroke-linecap="round"/>
+      <path d="M60 110 Q200 150 340 120 T640 150" stroke="#3A2A12" stroke-width="9" fill="none" stroke-linecap="round"/></svg>`;
+    // travellers: ants walk along ground lanes; larva crawls slowly. rooted: egg pulses.
+    const actors = [
+      actorHTML('worker-ant', P.a, {top:78,width:50,dur:8, dir:'go-r', delay:0}),
+      actorHTML('soldier-ant',P.b, {top:40,width:54,dur:11,dir:'go-l', delay:5}),
+      actorHTML('queen-ant',  P.c, {top:60,width:60,dur:14,dir:'go-r', delay:9}),
+      actorHTML('worker-ant', P.a, {top:30,width:46,dur:9, dir:'go-l', delay:3}),
+      actorHTML('aphid',      P.b, {top:86,width:48,dur:16,dir:'go-r', delay:7}),
+      actorHTML('larva-ant',  P.a, {top:92,width:46,dur:22,dir:'go-r', delay:2}),
+      actorHTML('ant-egg',    P.d, {leftPct:50,top:50,width:46}), // rooted
+    ].join('');
+    return `<div class="tintstage" style="position:absolute;inset:0;background:linear-gradient(180deg,#6B4A22,#3E2A12)">${decor}${actors}</div>
+      <div class="veil" style="position:absolute;inset:0;background:#0A0602;opacity:.7;pointer-events:none"></div>`;
+  }
+  // garden: mostly MEADOW with only a thin strip of sky up top; plants sit ON the
+  // grass (lower band). Only the PLANTS go grey/desaturated → vivid.
+  // cols: [leftPct, species, palette, width, top%(anchor on the grass)]
+  const plants = [
+    [9,'fern',P.a,58,74],[24,'daisy',P.c,56,70],[40,'sunflower',P.c,66,62],
+    [57,'rose',P.b,56,72],[74,'tulip',P.d,54,71],[90,'sapling',P.a,72,60],
+  ];
+  const stems = plants.map((pl,i)=>
+    actorHTML(pl[1], pl[2], {leftPct:pl[0], top:pl[4], width:pl[3], delay:i*0.5})).join('');
+  // garden timer = SUNRISE arc (diagonal, unlike the aquarium's top-down band).
+  // Composition: thin SKY strip at the very top, the rest is MEADOW. Plants sit on grass.
+  return `<div class="gardenbg" style="position:absolute;inset:0">
+      <div style="position:absolute;left:0;right:0;top:0;height:28%;background:linear-gradient(180deg,#1B3550,#2E5A4A)"></div>
+      <div style="position:absolute;left:0;right:0;top:28%;bottom:0;background:linear-gradient(180deg,#2F6B33,#245A2A 55%,#173E16)"></div>
+      <!-- a few soft clouds drifting in the sky strip -->
+      <div class="cloud" style="position:absolute;left:18%;top:7%;width:54px;height:16px;border-radius:14px;background:rgba(230,242,255,.22);filter:blur(1px);animation:cloudDrift 26s linear infinite"></div>
+      <div class="cloud" style="position:absolute;left:62%;top:12%;width:42px;height:13px;border-radius:12px;background:rgba(230,242,255,.16);filter:blur(1px);animation:cloudDrift 34s linear infinite;animation-delay:-12s"></div>
+      <!-- subtle grass-blade texture along the meadow -->
+      <svg style="position:absolute;left:0;right:0;bottom:0;width:100%;height:40%" preserveAspectRatio="none" opacity=".35">
+        <path d="M0 100 V70 M40 100 V60 M80 100 V72 M120 100 V58 M160 100 V68 M200 100 V62 M240 100 V70 M280 100 V58 M320 100 V66 M360 100 V60 M400 100 V70 M440 100 V62 M480 100 V68" stroke="#1A3A14" stroke-width="6"/>
+      </svg></div>
+    <div class="skyglow" style="position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(70% 70% at 50% 8%, rgba(255,200,97,.5), rgba(255,138,91,.16) 45%, transparent 72%)"></div>
+    <div class="sun" style="position:absolute;left:0;top:0;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;background:radial-gradient(circle,#FFE9A8,#FFC861 55%,rgba(255,200,97,0) 72%);opacity:0;filter:blur(1px)"></div>
+    <div class="plantstage" style="position:absolute;inset:0">${stems}</div>`;
+}
+
+const root = document.getElementById('worlds');
+WORLDS.forEach((w, wi) => {
+  const P = PAL[w.key];
+  const cells = w.chars.map(c =>
+    `<div class="cell">${svg(c.s, P[c.t])}<div class="name">${c.n}</div><div class="kind">${c.k}</div></div>`
+  ).join('');
+  const el = document.createElement('div');
+  el.className = 'world';
+  el.innerHTML = `
+    <div class="whead"><span class="glyph">${w.glyph}</span><h2>${w.name}</h2><span class="biome">${w.biome}</span></div>
+    <div class="mech">${w.mech}</div>
+    <p class="wtag">${w.tag}</p>
+    <div class="wgrid">
+      <div>
+        <div class="scene" id="scene-${wi}">${buildScene(w, wi)}</div>
+        <div class="controls">
+          <label>⏱ progress (il timer)</label>
+          <input type="range" min="0" max="100" value="0" data-w="${wi}" oninput="onProgress(${wi}, +this.value)">
+          <span class="pct" id="pct-${wi}">0%</span>
+        </div>
+      </div>
+      <div class="collection">${cells}</div>
+    </div>`;
+  root.appendChild(el);
+});
+
+// initialise every scene at progress 0 (dull/empty state)
+WORLDS.forEach((_, wi) => onProgress(wi, 0));
+
+function onProgress(wi, v) {
+  document.getElementById('pct-'+wi).textContent = v + '%';
+  const scene = document.getElementById('scene-'+wi);
+  const f = v/100;
+  const world = WORLDS[wi];
+  if (world.render === 'hive') {
+    const hxs = [...scene.querySelectorAll('.hx')];
+    const maxRow = 3;
+    hxs.forEach(h => {
+      const row = +h.dataset.row;            // 0 = TOP row, fills first
+      const rowThreshold = row / (maxRow + 1);
+      const local = Math.max(0, Math.min(1, (f - rowThreshold) * (maxRow + 1)));
+      h.querySelector('.fillp').setAttribute('opacity', (local*0.95).toFixed(2));
+    });
+  } else if (world.render === 'anthill') {
+    // global warm-up: brighten stage + fade the dark veil out
+    const stage = scene.querySelector('.tintstage');
+    const veil = scene.querySelector('.veil');
+    stage.style.filter = `brightness(${(0.6 + f*0.75).toFixed(2)}) saturate(${(0.5 + f*0.9).toFixed(2)})`;
+    veil.style.opacity = (0.7 * (1 - f)).toFixed(2);
+  } else {
+    // garden: the sun rises from bottom-left, dawn glow grows, flowers gain colour.
+    const plantstage = scene.querySelector('.plantstage');
+    const glow = scene.querySelector('.skyglow');
+    const sun = scene.querySelector('.sun');
+    plantstage.style.filter = `saturate(${(0.1 + f*1.15).toFixed(2)}) brightness(${(0.8 + f*0.4).toFixed(2)})`;
+    // sun travels a full ARC: bottom-left → top-centre → bottom-right, then gone.
+    const W = scene.clientWidth || 480, H = scene.clientHeight || 290;
+    const sx = 0.05 + f * 0.90;                         // x: left → right
+    const arc = Math.sin(f * Math.PI);                  // 0 at ends, 1 at midday
+    const sy = 1.05 - arc * 1.02;                       // y: low → high → low (0=top,1=bottom)
+    sun.style.transform = `translate(${(sx*W).toFixed(0)}px, ${(sy*H).toFixed(0)}px)`;
+    sun.style.opacity = (arc).toFixed(2);               // brightest at midday, fades at dusk
+    glow.style.opacity = (arc*0.9).toFixed(2);          // dawn/daylight glow follows the arc
+  }
+}
+</script>
+</body>
+</html>

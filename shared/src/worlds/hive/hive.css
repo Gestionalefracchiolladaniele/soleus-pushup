@@ -1,0 +1,150 @@
+/* ── Hive world ── honey/amber colours live ONLY here; brand stays orange.
+   Timer = honeycomb fills with honey from the TOP rows down (gravity). */
+
+.hv-hive {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 16px;
+  --hv-wall-top: #5a3a10;
+  --hv-wall-mid: #4a2e0a;
+  --hv-wall-bottom: #2e1c06;
+  --hv-tint: 217, 119, 6;
+  --hv-ray: 253, 224, 107;
+  --hv-mote: 254, 240, 138;
+  --hv-cell-from: #3a2a0e;
+  --hv-cell-to: #5c3d12;
+  --hv-honey-from: #f59e0b;
+  --hv-honey-to: #fbbf24;
+  --hv-floor: #241404;
+}
+.hv-hive--popup { border-radius: 12px; }
+
+.hv-wall {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, var(--hv-wall-top), var(--hv-wall-mid) 55%, var(--hv-wall-bottom));
+}
+
+/* honeycomb fill layer (the timer) */
+.hv-comb {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.92;
+}
+
+/* ── travellers (bees fly across, enter/exit/reappear like fish) ── */
+.hv-trav { position: absolute; transform: translateY(-50%); z-index: 2; }
+.hv-go-r { animation: hv-cross-r linear infinite; }
+.hv-go-l { animation: hv-cross-l linear infinite; }
+@keyframes hv-cross-r { 0% { left: -16%; } 100% { left: 114%; } }
+@keyframes hv-cross-l { 0% { left: 114%; } 100% { left: -16%; } }
+
+/* flight bob */
+.hv-fly {
+  display: block;
+  transform-origin: center;
+  animation: hv-fly 2.2s ease-in-out infinite;
+}
+@keyframes hv-fly {
+  0%, 100% { transform: translateY(0) rotate(-3deg); }
+  50% { transform: translateY(-10px) rotate(3deg); }
+}
+
+/* wings vibrate fast (viewBox coords) */
+.hv-wing { transform-box: view-box; animation: hv-wing 0.12s linear infinite; }
+@keyframes hv-wing { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(0.55); } }
+
+/* ── rooted comb elements ── */
+.hv-rooted { position: absolute; transform: translate(-50%, -50%); z-index: 1; }
+.hv-rooted svg { display: block; }
+.hv-glow { animation: hv-glow 2.8s ease-in-out infinite; }
+.hv-pulse { animation: hv-pulse 3s ease-in-out infinite; transform-origin: center; }
+.hv-crawl { animation: hv-crawl 1.4s ease-in-out infinite; transform-origin: left center; }
+@keyframes hv-glow { 0%, 100% { opacity: 0.74; filter: brightness(0.9); } 50% { opacity: 1; filter: brightness(1.18); } }
+@keyframes hv-pulse { 0%, 100% { transform: scale(0.94); } 50% { transform: scale(1.06); } }
+@keyframes hv-crawl { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(0.84); } }
+
+.hv-nametag {
+  position: absolute;
+  left: 50%;
+  top: -14px;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  color: #eaf6f4;
+  background: rgba(10, 31, 43, 0.7);
+  padding: 1px 6px;
+  border-radius: 8px;
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* pollen motes */
+.hv-mote {
+  position: absolute;
+  width: 4px; height: 4px;
+  border-radius: 50%;
+  background: rgba(var(--hv-mote), 0.85);
+  animation: hv-mote linear infinite;
+}
+@keyframes hv-mote {
+  0% { transform: translateY(0); opacity: 0; }
+  30% { opacity: 0.9; }
+  100% { transform: translateY(-46px) translateX(14px); opacity: 0; }
+}
+
+/* ── per-biome decor ── */
+.hv-decor { position: absolute; pointer-events: none; }
+.hv-ridge {
+  inset: 0;
+  background: repeating-linear-gradient(
+    120deg,
+    transparent 0 16px,
+    rgba(0, 0, 0, 0.10) 16px 18px
+  );
+  opacity: 0.4;
+}
+.hv-moss {
+  bottom: 6%;
+  width: 40px; height: 22px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 30%, var(--hv-cell-to), var(--hv-wall-bottom));
+  opacity: 0.7;
+}
+.hv-moss--1 { left: 12%; }
+.hv-moss--2 { right: 16%; }
+.hv-mudtube {
+  bottom: 8%;
+  width: 16px; height: 40%;
+  border-radius: 8px 8px 0 0;
+  background: linear-gradient(180deg, var(--hv-cell-to), var(--hv-cell-from));
+  opacity: 0.6;
+}
+.hv-mudtube--1 { left: 14%; }
+.hv-mudtube--2 { left: 40%; height: 30%; }
+.hv-mudtube--3 { right: 18%; height: 46%; }
+.hv-pot {
+  bottom: 8%;
+  width: 26px; height: 30px;
+  border-radius: 50% 50% 45% 45%;
+  background: radial-gradient(circle at 40% 30%, var(--hv-honey-to), var(--hv-cell-from));
+  opacity: 0.65;
+}
+.hv-pot--1 { left: 16%; }
+.hv-pot--2 { right: 20%; width: 20px; height: 24px; }
+.hv-royalglow {
+  inset: 0;
+  background: radial-gradient(60% 60% at 50% 40%, rgba(250, 204, 21, 0.18), transparent 70%);
+  animation: hv-glow 4s ease-in-out infinite;
+}
+.hv-royalglow--2 {
+  background: radial-gradient(40% 40% at 30% 60%, rgba(254, 240, 138, 0.14), transparent 70%);
+  animation-delay: 1.5s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hv-hive * { animation: none !important; }
+}

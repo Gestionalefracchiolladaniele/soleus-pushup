@@ -1,0 +1,94 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      :root {
+        --tank-top: #0d1e2a; --tank-mid: #091824; --tank-bottom: #061520;
+        --brand-deep: #0d9488; --coral: #ff8a5b; --sun: #ffc861;
+      }
+      body { margin: 0; background: #0a1f2b; font-family: 'Segoe UI', sans-serif; padding: 24px; }
+      h2 { color: #eaf6f4; font-weight: 700; }
+      .row { display: flex; gap: 24px; flex-wrap: wrap; }
+      .tank {
+        position: relative; width: 560px; aspect-ratio: 16/10; overflow: hidden;
+        border-radius: 16px;
+        background: linear-gradient(180deg, var(--tank-top) 0%, var(--tank-mid) 55%, var(--tank-bottom) 100%);
+      }
+      .water { position:absolute; inset:0; background: radial-gradient(120% 80% at 50% 0%, rgba(94,234,212,.18), rgba(45,212,191,.08) 40%, transparent 75%); }
+      .rays { position:absolute; inset:0; opacity:.6; mix-blend-mode:screen;
+        background: linear-gradient(100deg, transparent 30%, rgba(94,234,212,.12) 42%, transparent 50%),
+                    linear-gradient(80deg, transparent 55%, rgba(94,234,212,.10) 66%, transparent 74%); }
+      .murk { position:absolute; inset:0; background: linear-gradient(180deg, transparent, rgba(58,90,86,.55)); }
+      .fish { position:absolute; transform: translate(-50%,-50%); filter: drop-shadow(0 0 6px rgba(45,212,191,.25)); }
+      .bed { position:absolute; left:0;right:0;bottom:0;height:18%; background: linear-gradient(180deg, transparent, rgba(6,21,32,.9)); }
+      .algae { position:absolute; bottom:0; width:10px; border-radius:50% 50% 0 0; background: linear-gradient(180deg, var(--brand-deep), transparent); opacity:.7; }
+      .swatches { display:flex; gap:8px; margin-top:16px; }
+      .sw { width:64px;height:48px; background:#0c2430; border-radius:8px; display:flex;align-items:center;justify-content:center; }
+      label { color:#9db8b5; font-size:12px; }
+    </style>
+  </head>
+  <body>
+    <h2>SoleUp — Aquarium (clean, mid-progress) &amp; species roster</h2>
+    <div class="row">
+      <div class="tank" id="tank-clean"></div>
+      <div class="tank" id="tank-murky"></div>
+    </div>
+    <h2>Species shapes</h2>
+    <div class="swatches" id="swatches"></div>
+
+    <script>
+      const tierPalette = {
+        teal: { body:'#2DD4BF', fin:'#5EEAD4', accent:'#0D9488' },
+        bright: { body:'#5EEAD4', fin:'#A7F3E8', accent:'#2DD4BF' },
+        gold: { body:'#FFC861', fin:'#FFE3A3', accent:'#FF8A5B' },
+        coral: { body:'#FF8A5B', fin:'#FFB088', accent:'#FF6B3A' },
+      };
+      function svg(species, p) {
+        const id = 'g'+Math.random().toString(36).slice(2,7);
+        const fill = `url(#${id})`;
+        const defs = `<defs><radialGradient id="${id}" cx="40%" cy="35%" r="70%"><stop offset="0%" stop-color="${p.fin}"/><stop offset="100%" stop-color="${p.body}"/></radialGradient></defs>`;
+        const shapes = {
+          small: `<ellipse cx="28" cy="24" rx="14" ry="10" fill="${fill}"/><path d="M40 24l12-7v14z" fill="${p.fin}"/><circle cx="22" cy="21" r="1.8" fill="#0A1F2B"/>`,
+          long: `<path d="M6 24q12-9 36-6c8 1 16 3 16 6s-8 5-16 6c-24 3-36-6-36-6z" fill="${fill}"/><path d="M6 24l-2 6 7-3zM6 24l-2-6 7 3z" fill="${p.fin}"/><circle cx="48" cy="22" r="1.8" fill="#0A1F2B"/>`,
+          tall: `<path d="M32 6c10 6 14 12 14 18s-4 12-14 18c-3-6-3-12-3-18s0-12 3-18z" fill="${fill}"/><circle cx="33" cy="20" r="1.6" fill="#0A1F2B"/>`,
+          round: `<ellipse cx="30" cy="24" rx="16" ry="14" fill="${fill}"/><path d="M44 24l14-9v18z" fill="${p.fin}"/><circle cx="24" cy="20" r="2" fill="#0A1F2B"/>`,
+          seahorse: `<path d="M30 8c-7 0-11 6-10 12 1 5 6 7 6 12s-5 6-5 10h6c0-3 4-5 4-10 0-6-5-8-5-12 0-3 2-5 5-5s5 2 5 6h6c0-9-6-13-12-13z" fill="${fill}"/>`,
+          spiky: `<ellipse cx="34" cy="24" rx="14" ry="9" fill="${fill}"/><path d="M20 24q-8-8-14-6M20 24q-8 0-14 6M48 24q8-7 14-5M48 24q8 0 14 5" stroke="${p.accent}" stroke-width="2" fill="none"/>`,
+          star: `<path d="M32 6l6 16 17 1-13 11 5 16-15-9-15 9 5-16-13-11 17-1z" fill="${fill}"/>`,
+          jelly: `<path d="M16 20a16 14 0 0132 0v3H16z" fill="${fill}"/><path d="M18 23q3 14 0 20M26 23q1 16 0 22M38 23q-1 16 0 22M46 23q3 14 0 20" stroke="${p.fin}" stroke-width="2.5" fill="none"/>`,
+          turtle: `<ellipse cx="30" cy="26" rx="18" ry="13" fill="${fill}"/><circle cx="52" cy="22" r="5" fill="${p.body}"/>`,
+          octopus: `<path d="M20 18a12 11 0 0124 0v8H20z" fill="${fill}"/><path d="M22 26q-3 12-7 14M30 27q0 14-2 16M38 27q0 14 2 16M44 26q3 12 7 14" stroke="${p.body}" stroke-width="3.5" fill="none"/>`,
+          ray: `<path d="M8 24q24-16 48 0-24 8-48 0z" fill="${fill}"/>`,
+          shark: `<path d="M6 26q14-12 40-8c8 1 12 4 12 4s-4 3-12 4c-26 4-40-4-40 0z" fill="${fill}"/><path d="M30 18l6-10 2 12z" fill="${p.body}"/>`,
+        };
+        return `<svg viewBox="0 0 64 48" width="48" height="48">${defs}${shapes[species]||shapes.small}</svg>`;
+      }
+      const roster = [
+        ['small','teal'],['small','bright'],['long','coral'],['tall','bright'],['round','gold'],
+        ['round','teal'],['small','coral'],['seahorse','gold'],['tall','coral'],['round','bright'],
+        ['round','gold'],['small','teal'],['spiky','coral'],['star','coral'],['jelly','bright'],
+        ['turtle','teal'],['octopus','coral'],['ray','bright'],['long','gold'],['shark','teal'],
+      ];
+      // swatches
+      const sw = document.getElementById('swatches');
+      roster.forEach(([s,t])=>{ const d=document.createElement('div'); d.className='sw'; d.innerHTML=svg(s,tierPalette[t]); sw.appendChild(d); });
+      // tank clean (mid progress ~55% cleared from top)
+      function buildTank(el, clearedTop) {
+        el.innerHTML = `<div class="water"></div><div class="rays"></div>
+          <div class="murk" style="clip-path: inset(${clearedTop*100}% 0 0 0)"></div>
+          <div class="bed"></div>
+          <span class="algae" style="left:12%;height:46px"></span>
+          <span class="algae" style="left:22%;height:30px"></span>
+          <span class="algae" style="right:16%;height:54px"></span>`;
+        roster.slice(0,8).forEach((r,i)=>{
+          const f=document.createElement('div'); f.className='fish';
+          f.style.left=(12+(i*9)%76)+'%'; f.style.top=(20+(i*13)%60)+'%';
+          f.innerHTML=svg(r[0],tierPalette[r[1]]); el.appendChild(f);
+        });
+      }
+      buildTank(document.getElementById('tank-clean'), 0.55);
+      buildTank(document.getElementById('tank-murky'), 0.0);
+    </script>
+  </body>
+</html>

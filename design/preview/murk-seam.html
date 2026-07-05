@@ -1,0 +1,20 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+body{margin:0;background:#0A1F2B;display:flex;gap:16px;padding:24px;font-family:sans-serif}
+.tank{position:relative;width:240px;height:180px;border-radius:14px;overflow:hidden;
+  background:linear-gradient(to bottom,#0e3a42,#0c2430)}
+.water{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(45,212,191,.16),rgba(45,212,191,.08) 50%,transparent)}
+.murk{position:absolute;inset:0;
+  background:
+    radial-gradient(120% 60% at 30% 92%, rgba(34,50,42,.6) 0%, transparent 62%),
+    radial-gradient(100% 50% at 75% 82%, rgba(42,58,48,.55) 0%, transparent 62%),
+    radial-gradient(80% 40% at 55% 60%, rgba(46,62,50,.4) 0%, transparent 70%),
+    linear-gradient(180deg, rgba(48,66,56,.5) 0%, rgba(30,44,38,.95) 100%);
+  -webkit-mask-image:linear-gradient(to bottom,transparent calc(var(--c)*100% - 5%),#000 calc(var(--c)*100% + 5%));
+  mask-image:linear-gradient(to bottom,transparent calc(var(--c)*100% - 5%),#000 calc(var(--c)*100% + 5%));}
+.lbl{color:#9DB8B5;font-size:12px;text-align:center;margin-top:6px}
+</style></head><body>
+<div><div class="tank"><div class="water"></div><div class="murk" style="--c:.2"></div></div><div class="lbl">clarity .2 (inconsistent)</div></div>
+<div><div class="tank"><div class="water"></div><div class="murk" style="--c:.5"></div></div><div class="lbl">.5 (idle mid)</div></div>
+<div><div class="tank"><div class="water"></div><div class="murk" style="--c:.85"></div></div><div class="lbl">.85 (steady)</div></div>
+<div><div class="tank"><div class="water"></div><div class="murk" style="--c:1"></div></div><div class="lbl">1 (done — crystal)</div></div>
+</body></html>

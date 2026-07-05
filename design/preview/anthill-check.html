@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Anthill check</title>
+<style>
+body{margin:0;background:#241608;color:#C4A06A;font-family:Inter,sans-serif;padding:30px}
+h2{color:#EAF6F4;font-size:18px}
+.grid{display:grid;grid-template-columns:repeat(8,1fr);gap:12px;max-width:1100px}
+.cell{background:#3E2A16;border:1px solid rgba(255,255,255,.06);border-radius:14px;padding:10px 6px 8px;text-align:center}
+.cell svg{width:100%;height:60px;display:block}
+.cell .n{font-size:10px;margin-top:5px}
+</style></head><body>
+<h2>🐜 Anthill — inhabitant silhouettes</h2>
+<div class="grid" id="grid"></div>
+<script>
+const EYE='#0A1F2B';
+const BR={body:'#A1745A',fin:'#C99A78',accent:'#6B4A33'};
+const CO={body:'#8C5A3C',fin:'#B57E55',accent:'#5C3A24'};
+const GO={body:'#D9A24A',fin:'#F1C97A',accent:'#A06B22'};
+const GR={body:'#4D7C0F',fin:'#84CC16',accent:'#365314'};
+function S(sp,p){switch(sp){
+ case 'queen':return `<path d="M30 18q14-9 26-6-9 8-24 9z" fill="${p.fin}" opacity=".35"/><path d="M26 24q-7-7-13-10M26 26q-8-2-15 0M26 28q-7 7-13 11" stroke="${p.accent}" stroke-width="1.7" fill="none" stroke-linecap="round"/><path d="M27 28q-3 8-9 11M30 29q1 9-2 13M34 29q4 8 3 13" stroke="${p.accent}" stroke-width="1.7" fill="none" stroke-linecap="round" opacity=".85"/><ellipse cx="46" cy="27" rx="16" ry="10" fill="${p.body}"/><path d="M40 21v12M46 19v16M52 21v12" stroke="${p.accent}" stroke-width="1.2" opacity=".35"/><ellipse cx="31" cy="26" rx="3" ry="3.5" fill="${p.accent}"/><ellipse cx="25" cy="25" rx="6" ry="6" fill="${p.body}"/><circle cx="14" cy="24" r="6.5" fill="${p.body}"/><path d="M9 18l1.5-6 2.5 5 2.5-5 1.5 6z" fill="${p.fin}"/><path d="M9 21l-5-6M12 19l-3-7" stroke="${p.accent}" stroke-width="1.5" fill="none" stroke-linecap="round"/><circle cx="12" cy="23" r="1.7" fill="${EYE}"/>`;
+ case 'soldier':return `<path d="M30 22q-7-7-13-9M30 26q-7 7-13 9" stroke="${p.accent}" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M44 22q7-7 13-8M44 28q7 7 13 8" stroke="${p.accent}" stroke-width="1.8" fill="none" stroke-linecap="round"/><ellipse cx="44" cy="25" rx="11" ry="7" fill="${p.body}"/><circle cx="29" cy="24" r="5" fill="${p.body}"/><ellipse cx="16" cy="24" rx="8" ry="7" fill="${p.body}"/><path d="M9 20l-7-4 7-1zM9 28l-7 4 7 1z" fill="${p.accent}"/><circle cx="13" cy="22" r="1.6" fill="${EYE}"/>`;
+ case 'worker':return `<path d="M30 22q-6-8-12-10M30 24q-7-2-13 0M30 26q-6 8-12 10" stroke="${p.accent}" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M44 22q6-8 12-9M44 26q6 8 12 9M44 24q7-1 13 0" stroke="${p.accent}" stroke-width="1.8" fill="none" stroke-linecap="round"/><ellipse cx="44" cy="24" rx="9" ry="6" fill="${p.body}"/><circle cx="30" cy="24" r="5" fill="${p.body}"/><circle cx="18" cy="24" r="6" fill="${p.body}"/><path d="M14 20l-5-7M18 18l-2-9" stroke="${p.accent}" stroke-width="1.6" fill="none" stroke-linecap="round"/><circle cx="15" cy="22" r="1.5" fill="${EYE}"/>`;
+ case 'forager':return `<path d="M30 22q-6-8-12-10M30 26q-6 8-12 10" stroke="${p.accent}" stroke-width="1.7" fill="none" stroke-linecap="round"/><path d="M44 22q6-8 12-9M44 26q6 8 12 9" stroke="${p.accent}" stroke-width="1.7" fill="none" stroke-linecap="round"/><ellipse cx="44" cy="24" rx="9" ry="6" fill="${p.body}"/><circle cx="30" cy="24" r="5" fill="${p.body}"/><circle cx="18" cy="24" r="6" fill="${p.body}"/><circle cx="9" cy="20" r="3.5" fill="${p.fin}"/><path d="M14 20l-5-7" stroke="${p.accent}" stroke-width="1.6" fill="none" stroke-linecap="round"/><circle cx="15" cy="22" r="1.5" fill="${EYE}"/>`;
+ case 'winged':return `<path d="M28 20q16-12 30-8-10 12-30 12z" fill="${p.fin}" opacity=".4"/><path d="M28 24q-6-7-12-9M28 27q-6 7-12 9" stroke="${p.accent}" stroke-width="1.6" fill="none" stroke-linecap="round"/><ellipse cx="44" cy="26" rx="11" ry="7" fill="${p.body}"/><circle cx="28" cy="25" r="5" fill="${p.body}"/><circle cx="16" cy="24" r="5.5" fill="${p.body}"/><circle cx="13" cy="23" r="1.5" fill="${EYE}"/>`;
+ case 'egg':return `<ellipse cx="22" cy="28" rx="7" ry="9" fill="${p.body}"/><ellipse cx="36" cy="24" rx="6.5" ry="8.5" fill="${p.body}"/><ellipse cx="46" cy="30" rx="6" ry="7.5" fill="${p.fin}"/>`;
+ case 'larva':return `<path d="M12 26q3-9 11-8 4 .5 6 4t8 2 9 2q2 8-6 11-7 2-12-2-5 3-11 0-7-3-5-11z" fill="${p.body}"/><circle cx="16" cy="25" r="1.3" fill="${EYE}"/>`;
+ case 'pupa':return `<ellipse cx="32" cy="26" rx="13" ry="16" fill="${p.body}"/><path d="M22 20q10 4 20 0M21 28q11 4 22 0M22 36q10 3 20 0" stroke="${p.accent}" stroke-width="1.4" fill="none" opacity=".5"/>`;
+ case 'fungus':return `<path d="M14 34q0-10 18-10t18 10z" fill="${p.body}"/><path d="M28 34v10M36 34v10" stroke="${p.accent}" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="28" r="2" fill="${p.fin}"/><circle cx="40" cy="29" r="2" fill="${p.fin}"/><circle cx="32" cy="26" r="2.2" fill="${p.fin}"/>`;
+ case 'seed':return `<ellipse cx="26" cy="28" rx="9" ry="7" fill="${p.body}" transform="rotate(-18 26 28)"/><ellipse cx="40" cy="24" rx="8" ry="6" fill="${p.fin}" transform="rotate(12 40 24)"/>`;
+ case 'leafcarry':return `<path d="M10 14q6-8 22-6t22 8q-22 6-44-2z" fill="${p.fin}"/><path d="M28 30q-6-6-12-8M28 34q-6 6-12 8" stroke="${p.accent}" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M40 30q6-6 12-8M40 34q6 6 12 8" stroke="${p.accent}" stroke-width="1.6" fill="none" stroke-linecap="round"/><ellipse cx="40" cy="32" rx="8" ry="5" fill="${p.body}"/><circle cx="28" cy="31" r="4.5" fill="${p.body}"/><circle cx="18" cy="30" r="5" fill="${p.body}"/><circle cx="15" cy="29" r="1.3" fill="${EYE}"/>`;
+ case 'aphid':return `<ellipse cx="32" cy="27" rx="13" ry="11" fill="${p.body}"/><circle cx="44" cy="22" r="4.5" fill="${p.fin}"/><path d="M20 22l-6-4M20 27l-7 0M20 32l-6 4" stroke="${p.body}" stroke-width="1.8" stroke-linecap="round"/><circle cx="45" cy="21" r="1.3" fill="${EYE}"/>`;
+ case 'beetle':return `<ellipse cx="32" cy="26" rx="15" ry="12" fill="${p.body}"/><path d="M32 14v24" stroke="${p.accent}" stroke-width="1.6"/><ellipse cx="32" cy="15" rx="6" ry="4" fill="${p.fin}"/><path d="M17 22l-7-3M17 28l-7 3M47 22l7-3M47 28l7 3" stroke="${p.body}" stroke-width="2" stroke-linecap="round"/>`;
+ case 'cluster':return `<ellipse cx="22" cy="24" rx="6" ry="4.5" fill="${p.body}"/><ellipse cx="32" cy="22" rx="6" ry="4.5" fill="${p.fin}"/><ellipse cx="42" cy="24" rx="6" ry="4.5" fill="${p.body}"/><ellipse cx="27" cy="30" rx="6" ry="4.5" fill="${p.fin}"/><ellipse cx="37" cy="30" rx="6" ry="4.5" fill="${p.body}"/><ellipse cx="32" cy="34" rx="6" ry="4.5" fill="${p.fin}"/>`;
+ case 'sawdust':return `<path d="M12 38q4-8 20-8t20 8z" fill="${p.body}"/><circle cx="20" cy="32" r="2" fill="${p.fin}"/><circle cx="30" cy="30" r="2.2" fill="${p.fin}"/><circle cx="40" cy="32" r="2" fill="${p.fin}"/>`;
+ case 'gallery':return `<rect x="12" y="14" width="40" height="24" rx="3" fill="${p.body}"/><ellipse cx="24" cy="26" rx="4" ry="6" fill="${p.fin}"/><ellipse cx="40" cy="26" rx="4" ry="6" fill="${p.fin}"/>`;
+ case 'leaf':return `<path d="M14 34q4-22 36-22-4 22-36 22z" fill="${p.body}"/><path d="M20 30q12-12 24-14" stroke="${p.accent}" stroke-width="1.6" fill="none" opacity=".6"/>`;
+ case 'droplet':return `<path d="M32 10q9 12 9 20a9 9 0 01-18 0c0-8 9-20 9-20z" fill="${p.body}" opacity=".85"/>`;
+ case 'mite':return `<ellipse cx="32" cy="26" rx="10" ry="9" fill="${p.body}"/><path d="M22 22l-6-3M22 30l-6 3M42 22l6-3M42 30l6 3" stroke="${p.accent}" stroke-width="1.5" stroke-linecap="round"/>`;
+ case 'millipede':return `<path d="M8 28q6-10 14-8t14 4 14-2 6-2" stroke="${p.body}" stroke-width="7" fill="none" stroke-linecap="round"/>`;
+ default:return `<circle cx="32" cy="24" r="10" fill="${p.body}"/>`;
+}}
+const items=[['queen',GO,'Queen'],['soldier',CO,'Soldier'],['worker',BR,'Worker'],['forager',BR,'Forager'],['winged',CO,'Winged'],['leafcarry',GR,'Leaf carrier'],['egg',GO,'Eggs'],['larva',GO,'Larva'],['pupa',GO,'Pupa'],['fungus',GR,'Fungus'],['seed',GO,'Seed'],['leaf',GR,'Leaf'],['aphid',BR,'Aphid'],['beetle',CO,'Beetle'],['cluster',CO,'Cluster'],['sawdust',GO,'Sawdust'],['gallery',BR,'Gallery'],['droplet',GO,'Droplet'],['mite',CO,'Mite'],['millipede',GR,'Millipede']];
+document.getElementById('grid').innerHTML=items.map(([sp,p,n])=>`<div class="cell"><svg viewBox="0 0 64 48">${S(sp,p)}</svg><div class="n">${n}</div></div>`).join('');
+</script></body></html>

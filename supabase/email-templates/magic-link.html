@@ -1,0 +1,98 @@
+<!--
+  SoleUp — Magic Link email template.
+
+  HOW TO USE:
+  Supabase Dashboard → Authentication → Email Templates → "Magic Link"
+  → paste the SUBJECT below into the Subject field, and this whole HTML into
+  the message body. Save.
+
+  SUBJECT:  Your SoleUp sign-in link 🐠
+
+  Notes:
+  - Email clients only support inline styles + table layout (no flexbox/grid),
+    so this is written the "old" way on purpose. Don't "modernise" it.
+  - {{ .ConfirmationURL }} is the Supabase variable for the sign-in link.
+  - Brand colours match the app tokens: brand #FF8A5B on deep blue #0A1F2B.
+-->
+<table
+  role="presentation"
+  width="100%"
+  cellpadding="0"
+  cellspacing="0"
+  style="background-color: #0a1f2b; margin: 0; padding: 40px 0; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;"
+>
+  <tr>
+    <td align="center">
+      <table
+        role="presentation"
+        width="100%"
+        cellpadding="0"
+        cellspacing="0"
+        style="max-width: 480px; background-color: #0c2430; border-radius: 18px; overflow: hidden; border: 1px solid rgba(255, 138, 91, 0.14);"
+      >
+        <!-- header -->
+        <tr>
+          <td align="center" style="padding: 36px 32px 8px;">
+            <div
+              style="display: inline-block; width: 56px; height: 56px; line-height: 56px; border-radius: 16px; background-color: rgba(255, 138, 91, 0.1); font-size: 30px;"
+            >
+              🐠
+            </div>
+            <h1
+              style="margin: 20px 0 0; color: #eaf6f4; font-size: 24px; font-weight: 800; letter-spacing: -0.3px;"
+            >
+              Lift your heels, beat sitting.
+            </h1>
+          </td>
+        </tr>
+
+        <!-- body -->
+        <tr>
+          <td style="padding: 12px 32px 8px; color: #9db8b5; font-size: 15px; line-height: 1.65; text-align: center;">
+            <p style="margin: 12px 0 0;">
+              Tap the button below to sign in to SoleUp. The link works once and
+              expires shortly — if you didn't request it, you can ignore this email.
+            </p>
+          </td>
+        </tr>
+
+        <!-- CTA button -->
+        <tr>
+          <td align="center" style="padding: 28px 32px 8px;">
+            <a
+              href="{{ .ConfirmationURL }}"
+              style="display: inline-block; background-color: #ff8a5b; color: #0a1f2b; font-size: 16px; font-weight: 700; text-decoration: none; padding: 14px 36px; border-radius: 999px;"
+            >
+              Sign in to SoleUp
+            </a>
+          </td>
+        </tr>
+
+        <!-- fallback link -->
+        <tr>
+          <td style="padding: 18px 32px 4px; color: #5e7b78; font-size: 12px; line-height: 1.6; text-align: center;">
+            <p style="margin: 0;">
+              Button not working? Copy and paste this link into your browser:
+            </p>
+            <p style="margin: 8px 0 0; word-break: break-all;">
+              <a href="{{ .ConfirmationURL }}" style="color: #ffa074; text-decoration: underline;">
+                {{ .ConfirmationURL }}
+              </a>
+            </p>
+          </td>
+        </tr>
+
+        <!-- footer -->
+        <tr>
+          <td style="padding: 28px 32px 32px; border-top: 1px solid rgba(255, 255, 255, 0.06); margin-top: 16px;">
+            <p style="margin: 16px 0 0; color: #5e7b78; font-size: 12px; line-height: 1.6; text-align: center;">
+              SoleUp — the desk break that keeps you energized.<br />
+              SoleUp promotes movement and wellbeing. It is not a medical device
+              and does not replace professional medical advice.
+            </p>
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>
